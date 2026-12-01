@@ -511,8 +511,8 @@ class JanelaTest(unittest.TestCase):
         shutil.rmtree(raiz / "EDM")
         self.w._carregar_estado_anterior()
         self.assertEqual(self.w.tree.topLevelItemCount(), 0)
-        self.assertIn("Total: 3", self.w.contadores.text())
-        self.assertIn("Na fila: 3", self.w.contadores.text())
+        self.assertIn("0 de 3 músicas", self.w.contadores.text())
+        self.assertIn("3 na fila", self.w.contadores.text())
 
     def test_reset_clears_queue_history_and_tree_but_keeps_the_files(self):
         raiz, arquivos = self._fila_com_arquivos()
@@ -523,7 +523,7 @@ class JanelaTest(unittest.TestCase):
 
         self.assertEqual(self.w.store.stats().total, 0)
         self.assertEqual(self.w.tree.topLevelItemCount(), 0)
-        self.assertIn("Total: 0", self.w.contadores.text())
+        self.assertIn("Aguardando o link", self.w.contadores.text())
         self.assertTrue(all(a.exists() for a in arquivos), "nenhum arquivo pode ser apagado")
 
     def test_reset_can_be_cancelled(self):
@@ -650,7 +650,7 @@ class JanelaTest(unittest.TestCase):
         from pen_drive_maker.store import QueueStats
 
         self.w._ao_stats(QueueStats(total=10, done=3, failed=1, pending=6))
-        self.assertIn("4/10", self.w.barra_playlist.text())
+        self.assertIn("4 de 10 músicas", self.w.barra_playlist.text())
         self.w._ao_progresso(62.0, "2 baixando (62%) · 1 convertendo")
         self.assertEqual(self.w.barra_faixa.value(), 62)
         self.assertIn("2 baixando", self.w.barra_faixa.text())
@@ -687,6 +687,90 @@ class JanelaTest(unittest.TestCase):
         # só ela leva o acento cheio: nenhuma outra ação é flutuante
         self.assertEqual([a.atributo for a in self.w.ACOES if a.onde == "flutuante"],
                          ["act_iniciar"])
+
+    # ---- página inicial: direta, sem layout de desenvolvedor --------------
+
+    def test_home_shows_only_the_essentials_up_front(self):
+        """Link, pasta e andamento. O resto fica à mão, mas não à vista."""
+        self.w.show()
+        self.app.processEvents()
+        visiveis = (self.w.url_edit, self.w.output_edit, self.w.resumo_opcoes,
+                    self.w.botao_ajustes, self.w.contadores, self.w.barra_playlist,
+                    self.w.rotulo_status)
+        for widget in visiveis:
+            self.assertTrue(widget.isVisible(), widget.objectName() or type(widget).__name__)
+        escondidos = (self.w.painel_ajustes, self.w.audio_format, self.w.folder_structure,
+                      self.w.genre_source, self.w.cookies_mode, self.w.min_interval,
+                      self.w.estrutura, self.w.caixa_log, self.w.log_view, self.w.tree,
+                      self.w.barra_faixa)
+        for widget in escondidos:
+            self.assertFalse(widget.isVisible(), type(widget).__name__)
+
+    def test_folder_tree_lives_in_a_dialog_not_on_the_page(self):
+        self.assertFalse(self.w.pagina_baixar.isAncestorOf(self.w.tree))
+        self.w.ver_pastas()
+        try:
+            self.assertIs(self.w.tree.window(), self.w._dialogo_pastas)
+            self.assertTrue(self.w._dialogo_pastas.isVisible())
+        finally:
+            self.w._dialogo_pastas.close()
+
+    def test_adjust_button_reveals_and_hides_the_details(self):
+        self.w.show()
+        self.w.botao_ajustes.setChecked(True)
+        self.assertTrue(self.w.painel_ajustes.isVisible())
+        self.assertEqual(self.w.botao_ajustes.text(), "Fechar ajustes")
+        self.w.botao_ajustes.setChecked(False)
+        self.assertFalse(self.w.painel_ajustes.isVisible())
+
+    def test_one_line_summary_follows_the_options(self):
+        self.w._selecionar(self.w.audio_format, "m4a")
+        self.w._selecionar(self.w.folder_structure, "genre")
+        self.w._selecionar(self.w.genre_source, "playlist")
+        resumo = self.w.resumo_opcoes.text()
+        self.assertIn("M4A", resumo)
+        self.assertIn("Somente gênero", resumo)
+        self.assertIn("nome da playlist", resumo)
+        self.w._selecionar(self.w.cookies_mode, "browser")
+        self.assertIn("cookies do navegador", self.w.resumo_opcoes.text())
+
+    def test_an_error_opens_the_details_on_its_own(self):
+        self.w.show()
+        self.assertFalse(self.w.caixa_log.isVisible())
+        self.w.registrar("error", "algo deu errado")
+        self.assertTrue(self.w.caixa_log.isVisible(), "o que falhou não pode ficar escondido")
+        self.assertEqual(self.w.botao_detalhes.text(), "Ocultar detalhes")
+
+    def test_idle_status_reads_as_ready_not_as_a_state_machine(self):
+        self.w._ao_status("Ocioso")
+        self.assertEqual(self.w.rotulo_status.text(), "Pronto para baixar")
+        self.w._ao_status("[2/5] Faded")
+        self.assertEqual(self.w.rotulo_status.text(), "[2/5] Faded")
+
+    def test_per_track_bar_appears_only_while_something_runs(self):
+        self.w.show()
+        self.assertFalse(self.w.barra_faixa.isVisible())
+        self.w._definir_rodando(True)
+        self.assertTrue(self.w.barra_faixa.isVisible())
+        self.w._definir_rodando(False)
+        self.assertFalse(self.w.barra_faixa.isVisible())
+
+    def test_counters_say_it_in_plain_words(self):
+        from pen_drive_maker.store import QueueStats
+
+        self.w._ao_stats(QueueStats(total=10, done=7, failed=1, pending=2))
+        self.assertEqual(self.w.contadores.text(),
+                         "7 de 10 músicas baixadas · 2 na fila · 1 com falha")
+
+    def test_the_column_is_narrow_and_centered(self):
+        from pen_drive_maker.gui import COLUNA_MAX
+
+        self.assertLessEqual(COLUNA_MAX, 1440)
+        coluna = self.w.url_edit.parentWidget()
+        while coluna is not None and coluna.maximumWidth() > 5000:
+            coluna = coluna.parentWidget()
+        self.assertIsNotNone(coluna)
+        self.assertEqual(coluna.maximumWidth(), COLUNA_MAX)
 
     def test_footer_shows_the_version(self):
         from pen_drive_maker import __version__

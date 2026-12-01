@@ -24,7 +24,6 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QPushButton,
     QSpinBox,
-    QSplitter,
     QTableWidget,
     QTableWidgetItem,
     QTreeWidget,
@@ -328,6 +327,12 @@ class OpcoesAvancadas(QDialog):
         return cfg
 
 
+# Largura da coluna da página inicial: um formulário curto lê melhor estreito
+# (o limite do sistema é LAYOUT["conteudoMax"], 1440 px).
+COLUNA_MAX = 960
+ROTULO_PRONTO = "Pronto para baixar"
+
+
 class MainWindow(JanelaBase):
     APP_NOME = APP_NOME
     APP_VERSAO = __version__
@@ -350,6 +355,7 @@ class MainWindow(JanelaBase):
              quando="parado", onde="fila"),
         Acao("act_reextrair", "Atualizar lista da playlist", "reextrair", quando="parado",
              onde="fila"),
+        Acao("act_ver_pastas", "Ver pastas criadas…", "ver_pastas", onde="biblioteca"),
         Acao("act_reorganizar", "Aplicar estrutura atual aos arquivos…", "reorganizar",
              quando="parado", onde="biblioteca"),
         Acao("act_identificar", "Identificar arquivos soltos…", "identificar_soltos",
@@ -463,20 +469,24 @@ class MainWindow(JanelaBase):
     # ----------------------------------------------------------- conteúdo
 
     def montar_conteudo(self) -> None:
+        """Página inicial: o link, a pasta e o andamento. O resto fica à mão, não à vista."""
         pagina = QWidget()
-        fora = QVBoxLayout(pagina)
-        # 16 px nas bordas e entre cartões, em toda tela
-        fora.setContentsMargins(ESPACO["4"], ESPACO["3"], ESPACO["4"], 0)
+        centro = QHBoxLayout(pagina)
+        centro.setContentsMargins(ESPACO["4"], ESPACO["4"], ESPACO["4"], 0)
+        centro.addStretch(1)
+        coluna = QWidget()
+        coluna.setMaximumWidth(COLUNA_MAX)
+        fora = QVBoxLayout(coluna)
+        fora.setContentsMargins(0, 0, 0, 0)
+        # 16 px entre cartões, em toda tela
         fora.setSpacing(ESPACO["4"])
         fora.addWidget(self._caixa_playlist())
-        fora.addWidget(self._caixa_organizacao())
         fora.addWidget(self._caixa_progresso())
-
-        divisor = QSplitter(Qt.Orientation.Vertical)
-        divisor.addWidget(self._caixa_arvore())
-        divisor.addWidget(self._caixa_log())
-        divisor.setSizes([260, 260])
-        fora.addWidget(divisor, 1)
+        fora.addWidget(self._caixa_log(), 1)
+        fora.addStretch(0)
+        centro.addWidget(coluna, 10)
+        centro.addStretch(1)
+        self._montar_arvore()
         self.pagina_baixar = pagina
         self.adicionar_pagina(pagina)
 
@@ -488,54 +498,66 @@ class MainWindow(JanelaBase):
         self.adicionar_pagina(self.pagina_biblioteca)
 
     def _caixa_playlist(self) -> QGroupBox:
-        caixa = QGroupBox("Playlist e destino")
-        form = QFormLayout(caixa)
+        """O essencial: de onde vem a música e para onde vai. O resto, em "Ajustar"."""
+        caixa = QGroupBox("Playlist")
+        layout = QVBoxLayout(caixa)
+        layout.setSpacing(ESPACO["2"])
 
+        layout.addWidget(self._dica("Link da playlist"))
         self.url_edit = QLineEdit()
-        self.url_edit.setPlaceholderText("https://music.youtube.com/playlist?list=...")
-        form.addRow("URL da playlist:", self.url_edit)
+        self.url_edit.setPlaceholderText("Cole o link de uma playlist do YouTube Music")
+        self.url_edit.setProperty("grande", True)
+        layout.addWidget(self.url_edit)
 
+        layout.addSpacing(ESPACO["2"])
+        layout.addWidget(self._dica("Salvar em"))
         linha = QHBoxLayout()
         self.output_edit = QLineEdit()
-        procurar = QPushButton("Escolher...")
+        self.output_edit.setProperty("grande", True)
+        self.output_edit.setProperty("mono", True)
+        procurar = QPushButton("Escolher pasta")
         procurar.clicked.connect(self._escolher_saida)
         linha.addWidget(self.output_edit, 1)
         linha.addWidget(procurar)
-        form.addRow("Diretório de saída:", linha)
+        layout.addLayout(linha)
 
-        linha = QHBoxLayout()
-        self.cookies_mode = QComboBox()
-        self.cookies_mode.addItem("Sem cookies", "none")
-        self.cookies_mode.addItem("Arquivo cookies.txt", "file")
-        self.cookies_mode.addItem("Direto do navegador", "browser")
-        self.cookies_mode.currentIndexChanged.connect(self._atualizar_cookies)
-        self.cookies_file = QLineEdit()
-        self.cookies_file.setPlaceholderText("caminho do cookies.txt")
-        self.cookies_browse = QPushButton("Procurar...")
-        self.cookies_browse.clicked.connect(self._escolher_cookies)
-        self.cookies_browser = QComboBox()
-        self.cookies_browser.addItems(BROWSERS)
-        for w in (self.cookies_mode, self.cookies_file, self.cookies_browse, self.cookies_browser):
-            linha.addWidget(w, 1 if w is self.cookies_file else 0)
-        form.addRow("Cookies:", linha)
+        layout.addSpacing(ESPACO["2"])
+        resumo = QHBoxLayout()
+        self.resumo_opcoes = QLabel()
+        definir_papel(self.resumo_opcoes, "info")
+        self.resumo_opcoes.setWordWrap(True)
+        self.botao_ajustes = QPushButton("Ajustar")
+        self.botao_ajustes.setCheckable(True)
+        self.botao_ajustes.toggled.connect(self._mostrar_ajustes)
+        resumo.addWidget(self.resumo_opcoes, 1)
+        resumo.addWidget(self.botao_ajustes)
+        layout.addLayout(resumo)
+
+        self.painel_ajustes = self._painel_ajustes()
+        self.painel_ajustes.setVisible(False)
+        layout.addWidget(self.painel_ajustes)
         return caixa
 
-    def _caixa_organizacao(self) -> QGroupBox:
-        caixa = QGroupBox("Organização e ritmo")
-        linha = QHBoxLayout(caixa)
+    @staticmethod
+    def _dica(texto: str) -> QLabel:
+        rotulo = QLabel(texto)
+        definir_papel(rotulo, "dica")
+        return rotulo
 
-        esquerda = QFormLayout()
-        self.genre_source = QComboBox()
-        self.genre_source.addItem("Consultar na internet", "online")
-        self.genre_source.addItem("Nome da playlist", "playlist")
-        self.genre_source.addItem("Metadados da faixa", "metadata")
-        self.genre_source.addItem("Sempre o gênero de reserva", "fixed")
-        self.genre_source.setToolTip(
-            "O YouTube Music não informa o gênero. Consultar na internet busca "
-            "numa base pública; o nome da playlist usa a sua própria classificação."
-        )
-        self.genre_source.currentIndexChanged.connect(self._atualizar_estrutura)
-        esquerda.addRow("Pasta de gênero:", self.genre_source)
+    def _painel_ajustes(self) -> QWidget:
+        """Formato, pastas, gênero, ritmo e cookies: o que muda pouco e não precisa estar à vista."""
+        painel = QWidget()
+        painel.setObjectName("painelAjustes")
+        grade = QFormLayout(painel)
+        grade.setContentsMargins(0, ESPACO["2"], 0, 0)
+        grade.setHorizontalSpacing(ESPACO["4"])
+        grade.setVerticalSpacing(ESPACO["2"])
+
+        self.audio_format = QComboBox()
+        for chave, rotulo in AUDIO_FORMATS.items():
+            self.audio_format.addItem(rotulo, chave)
+        self.audio_format.currentIndexChanged.connect(self._atualizar_estrutura)
+        grade.addRow("Formato do áudio:", self.audio_format)
 
         self.folder_structure = QComboBox()
         self.folder_structure.addItem("Gênero / Artista / Álbum", "genre_artist_album")
@@ -549,16 +571,20 @@ class MainWindow(JanelaBase):
             "número da faixa sai, e sem a de artista o nome dele entra."
         )
         self.folder_structure.currentIndexChanged.connect(self._atualizar_estrutura)
-        esquerda.addRow("Estrutura de pastas:", self.folder_structure)
+        grade.addRow("Organizar em pastas por:", self.folder_structure)
 
-        self.audio_format = QComboBox()
-        for chave, rotulo in AUDIO_FORMATS.items():
-            self.audio_format.addItem(rotulo, chave)
-        self.audio_format.currentIndexChanged.connect(self._atualizar_estrutura)
-        esquerda.addRow("Formato de saída:", self.audio_format)
-        linha.addLayout(esquerda, 1)
+        self.genre_source = QComboBox()
+        self.genre_source.addItem("Consultar na internet", "online")
+        self.genre_source.addItem("Nome da playlist", "playlist")
+        self.genre_source.addItem("Metadados da faixa", "metadata")
+        self.genre_source.addItem("Sempre o gênero de reserva", "fixed")
+        self.genre_source.setToolTip(
+            "O YouTube Music não informa o gênero. Consultar na internet busca "
+            "numa base pública; o nome da playlist usa a sua própria classificação."
+        )
+        self.genre_source.currentIndexChanged.connect(self._atualizar_estrutura)
+        grade.addRow("Gênero vem de:", self.genre_source)
 
-        direita = QFormLayout()
         self.min_interval = QDoubleSpinBox()
         self.min_interval.setRange(0.0, 3600.0)
         self.min_interval.setDecimals(0)
@@ -568,42 +594,96 @@ class MainWindow(JanelaBase):
             "Espera mínima entre um download e o próximo da mesma vaga (veja Opções "
             "avançadas → Simultaneidade). Valores baixos aumentam o risco de bloqueio."
         )
-        direita.addRow("Intervalo entre downloads:", self.min_interval)
+        self.min_interval.valueChanged.connect(self._atualizar_estrutura)
+        grade.addRow("Intervalo entre downloads:", self.min_interval)
+
+        linha = QHBoxLayout()
+        self.cookies_mode = QComboBox()
+        self.cookies_mode.addItem("Sem cookies", "none")
+        self.cookies_mode.addItem("Arquivo cookies.txt", "file")
+        self.cookies_mode.addItem("Direto do navegador", "browser")
+        self.cookies_mode.currentIndexChanged.connect(self._atualizar_cookies)
+        self.cookies_mode.currentIndexChanged.connect(self._atualizar_estrutura)
+        self.cookies_file = QLineEdit()
+        self.cookies_file.setPlaceholderText("caminho do cookies.txt")
+        self.cookies_browse = QPushButton("Procurar")
+        self.cookies_browse.clicked.connect(self._escolher_cookies)
+        self.cookies_browser = QComboBox()
+        self.cookies_browser.addItems(BROWSERS)
+        for w in (self.cookies_mode, self.cookies_file, self.cookies_browse, self.cookies_browser):
+            linha.addWidget(w, 1 if w is self.cookies_file else 0)
+        grade.addRow("Cookies:", linha)
+
         self.estrutura = QLabel()
         # Digitar ou colar a pasta também precisa atualizar o exemplo, não só o
-        # botão "Escolher...".
+        # botão "Escolher pasta".
         self.output_edit.textChanged.connect(self._atualizar_estrutura)
         definir_papel(self.estrutura, "mono")
         self.estrutura.setWordWrap(True)
-        direita.addRow("Destino:", self.estrutura)
-        linha.addLayout(direita, 1)
-        return caixa
+        grade.addRow("Exemplo de destino:", self.estrutura)
+        return painel
+
+    def _mostrar_ajustes(self, ligado: bool) -> None:
+        self.painel_ajustes.setVisible(ligado)
+        self.botao_ajustes.setText("Fechar ajustes" if ligado else "Ajustar")
 
     def _caixa_progresso(self) -> QGroupBox:
-        caixa = QGroupBox("Progresso")
+        caixa = QGroupBox("Andamento")
         layout = QVBoxLayout(caixa)
-        self.contadores = QLabel("Total: 0 | Baixadas: 0 | Falhas: 0 | Na fila: 0")
+        layout.setSpacing(ESPACO["2"])
+        self.contadores = QLabel()
         definir_papel(self.contadores, "secao")
         layout.addWidget(self.contadores)
-        self.barra_playlist = BarraProgresso("Playlist: %v/%m  (%p%)")
+        self.barra_playlist = BarraProgresso("%v de %m músicas  (%p%)")
         layout.addWidget(self.barra_playlist)
+        # a barra da faixa só aparece enquanto há algo acontecendo
         self.barra_faixa = BarraProgresso("Agora: %p%")
+        self.barra_faixa.setVisible(False)
         layout.addWidget(self.barra_faixa)
-        self.rotulo_status = QLabel("Ocioso")
+        self.rotulo_status = QLabel(ROTULO_PRONTO)
+        definir_papel(self.rotulo_status, "info")
         layout.addWidget(self.rotulo_status)
+
+        layout.addSpacing(ESPACO["1"])
+        linha = QHBoxLayout()
+        self.botao_pastas = QPushButton("Ver pastas criadas")
+        self.botao_pastas.clicked.connect(self.ver_pastas)
+        self.botao_detalhes = QPushButton("Mostrar detalhes")
+        self.botao_detalhes.setCheckable(True)
+        self.botao_detalhes.toggled.connect(self._mostrar_detalhes)
+        linha.addStretch(1)
+        linha.addWidget(self.botao_pastas)
+        linha.addWidget(self.botao_detalhes)
+        layout.addLayout(linha)
         return caixa
 
-    def _caixa_arvore(self) -> QGroupBox:
-        caixa = QGroupBox("Estrutura criada")
-        layout = QVBoxLayout(caixa)
+    def _montar_arvore(self) -> None:
+        """A árvore de pastas existe sempre (os testes e a reconferência a leem), mas
+        só aparece num diálogo, sob demanda: a biblioteca já mostra onde cada faixa está."""
         self.tree = QTreeWidget()
-        self.tree.setHeaderLabels(["Pastas criadas", "Faixas"])
-        self.tree.setColumnWidth(0, 520)
-        layout.addWidget(self.tree)
-        return caixa
+        self.tree.setHeaderLabels(["Pasta", "Músicas"])
+        self.tree.setColumnWidth(0, 420)
+        self._dialogo_pastas = None
+
+    def ver_pastas(self) -> None:
+        """Mostra a estrutura de pastas criada, num diálogo."""
+        if self._dialogo_pastas is None:
+            dialogo = QDialog(self)
+            dialogo.setWindowTitle("Pastas criadas")
+            dialogo.resize(640, 480)
+            layout = QVBoxLayout(dialogo)
+            layout.setContentsMargins(ESPACO["4"], ESPACO["4"], ESPACO["4"], ESPACO["4"])
+            layout.addWidget(self.tree, 1)
+            botoes = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+            botoes.rejected.connect(dialogo.reject)
+            botoes.accepted.connect(dialogo.accept)
+            layout.addWidget(botoes)
+            self._dialogo_pastas = dialogo
+        self._dialogo_pastas.show()
+        self._dialogo_pastas.raise_()
 
     def _caixa_log(self) -> QGroupBox:
-        caixa = QGroupBox("Log")
+        caixa = QGroupBox("Detalhes")
         layout = QVBoxLayout(caixa)
         topo = QHBoxLayout()
         self.verbose_log = QCheckBox("Mostrar depuração")
@@ -619,10 +699,16 @@ class MainWindow(JanelaBase):
         # O QPlainTextEdit do log não tem papel próprio no tema; o fundo vem
         # da folha global e a cor de cada linha é aplicada no HTML.
         fonte = self.log_view.font()
-        fonte.setFamily("monospace")
+        fonte.setFamily("JetBrains Mono")
         self.log_view.setFont(fonte)
         layout.addWidget(self.log_view)
+        self.caixa_log = caixa
+        caixa.setVisible(False)   # fora da vista; abre sozinho quando algo falha
         return caixa
+
+    def _mostrar_detalhes(self, ligado: bool) -> None:
+        self.caixa_log.setVisible(ligado)
+        self.botao_detalhes.setText("Ocultar detalhes" if ligado else "Mostrar detalhes")
 
     # -------------------------------------------------- ganchos JanelaBase
 
@@ -806,6 +892,7 @@ class MainWindow(JanelaBase):
     def _rodar_tarefa(self, titulo: str, funcao, ao_terminar) -> None:
         """Tarefa longa de biblioteca numa thread, com progresso na janela."""
         self._ocupado = True
+        self.barra_faixa.setVisible(True)
         self.atualizar_acoes()
         self.registrar("info", f"{titulo}...")
         tarefa = TarefaThread(funcao, self)
@@ -824,6 +911,7 @@ class MainWindow(JanelaBase):
 
     def _encerrar_tarefa(self) -> None:
         self._ocupado = False
+        self.barra_faixa.setVisible(self._rodando)
         self.barra_faixa.setMaximum(100)
         self.barra_faixa.setValue(0)
         self.barra_faixa.setFormat("Agora: %p%")
@@ -1405,7 +1493,21 @@ class MainWindow(JanelaBase):
             return ((linha["title"] if linha else "") or "") or "Nome da playlist"
         return "Gênero"
 
+    def _resumo_das_opcoes(self) -> str:
+        """Uma linha com o que está valendo, para não precisar abrir os ajustes."""
+        formato = self.audio_format.currentData()
+        nome_formato = {"mp3": "MP3", "m4a": "M4A", "opus": "Opus", "best": "Áudio original"}.get(
+            formato, str(formato).upper())
+        pastas = self.folder_structure.currentText().replace(" / ", " › ")
+        genero = {"online": "gênero pela internet", "playlist": "gênero pelo nome da playlist",
+                  "metadata": "gênero da própria faixa", "fixed": "gênero fixo"}.get(
+            self.genre_source.currentData(), "")
+        cookies = {"none": "sem cookies", "file": "cookies de arquivo",
+                   "browser": "cookies do navegador"}.get(self.cookies_mode.currentData(), "")
+        return " · ".join(x for x in (nome_formato, pastas, genero, cookies) if x)
+
     def _atualizar_estrutura(self) -> None:
+        self.resumo_opcoes.setText(self._resumo_das_opcoes())
         formato = self.audio_format.currentData()
         self.estrutura.setText(
             preview_path(
@@ -1477,6 +1579,7 @@ class MainWindow(JanelaBase):
 
     def _definir_rodando(self, rodando: bool) -> None:
         self._rodando = rodando
+        self.barra_faixa.setVisible(rodando or self._ocupado)
         self.atualizar_acoes()
         for widget in (
             self.url_edit, self.output_edit, self.cookies_mode, self.cookies_file,
@@ -1503,6 +1606,9 @@ class MainWindow(JanelaBase):
         self._linhas_log.append((nivel, mensagem))
         del self._linhas_log[:-5000]
         self.log_view.appendHtml(self._linha_html(nivel, mensagem))
+        if nivel == "error" and not self.botao_detalhes.isChecked():
+            # o que deu errado não pode ficar escondido
+            self.botao_detalhes.setChecked(True)
 
     @staticmethod
     def _escapar(texto: str) -> str:
@@ -1519,15 +1625,21 @@ class MainWindow(JanelaBase):
 
     @Slot(str)
     def _ao_status(self, texto: str) -> None:
-        self.rotulo_status.setText(texto)
+        self.rotulo_status.setText(ROTULO_PRONTO if texto == "Ocioso" else texto)
         self.statusBar().showMessage(texto)
 
     @Slot(object)
     def _ao_stats(self, stats: QueueStats) -> None:
-        self.contadores.setText(
-            f"Total: {stats.total} | Baixadas: {stats.done} | "
-            f"Falhas: {stats.failed} | Na fila: {stats.pending}"
-        )
+        if stats.total == 0:
+            # tela vazia não existe: diz o que falta para começar
+            self.contadores.setText("Aguardando o link da playlist")
+        else:
+            partes = [f"{stats.done} de {stats.total} músicas baixadas"]
+            if stats.pending:
+                partes.append(f"{stats.pending} na fila")
+            if stats.failed:
+                partes.append(f"{stats.failed} com falha")
+            self.contadores.setText(" · ".join(partes))
         self.barra_playlist.setMaximum(max(1, stats.total))
         self.barra_playlist.setValue(stats.done + stats.failed)
 

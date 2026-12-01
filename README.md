@@ -187,6 +187,11 @@ página inicial megstation.com e do MeUsMe:
 - **Páginas são abas** (*Baixar* e *Biblioteca*), na faixa de 44 px abaixo da
   barra de título; as ações ficam no topo do conteúdo; o rodapé de 28 px só
   informa (estado e versão), nunca recebe ação.
+- **Página inicial direta:** o link da playlist, a pasta de destino e o andamento.
+  Formato, organização das pastas, gênero, intervalo e cookies ficam atrás de
+  **Ajustar** (a linha acima do botão resume o que está valendo). A estrutura de
+  pastas criada abre em **Ver pastas criadas**, e o log em **Mostrar detalhes**
+  (que abre sozinho quando algo falha).
 - **Inter** na interface e **JetBrains Mono** nos números e caminhos, as duas
   embarcadas (licença OFL) e carregadas sem depender do sistema.
 - Tema claro e escuro com neutros do Atlassian; tudo sai dos tokens do sistema

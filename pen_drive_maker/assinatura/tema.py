@@ -132,6 +132,8 @@ QMainWindow, QDialog {{ background: {p.bg}; }}
    aqui no começo para as regras de botão, rótulo e cabeçalho, que vêm depois,
    reafirmarem o peso delas */
 QGroupBox * {{ font-weight: 400; }}
+/* contêiner dentro do cartão não pinta o fundo da janela por cima do cartão */
+QWidget#painelAjustes {{ background: transparent; }}
 
 /* ------------------------------------------------- barra de título
    A janela continua nativa (ver janela_nativa): a faixa abaixo só desenha.
@@ -476,6 +478,8 @@ QDateEdit:disabled {{
     background: transparent; color: {p.ink3}; border-color: {p.border};
 }}
 QLineEdit[mono="true"] {{ font-family: {FONT_MONO}; }}
+/* o campo principal da tela (o link, a pasta): um degrau acima dos demais */
+QLineEdit[grande="true"] {{ min-height: {interno + m['esp_2']}px; }}
 QSpinBox::up-arrow, QDoubleSpinBox::up-arrow, QDateEdit::up-arrow {{
     image: url("{art['seta_cima']}"); width: 10px; height: 10px;
 }}

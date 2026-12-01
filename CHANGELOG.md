@@ -19,6 +19,16 @@ versionamento segue [SemVer](https://semver.org/lang/pt-BR/).
   no topo do conteúdo e rodapé de 28 px com a versão.
 - **Iniciar / retomar** virou a ação primária flutuante, no canto inferior
   direito, com o brilho do acento.
+- **Página inicial mais direta.** Só o essencial fica à vista: o campo do link, a
+  pasta de destino, uma linha com o que está valendo (formato, pastas, gênero,
+  cookies) e o andamento. Formato, organização, gênero, intervalo e cookies
+  ficam atrás de **Ajustar**. A estrutura de pastas saiu da tela e virou o
+  diálogo **Ver pastas criadas** (a biblioteca já mostra onde cada faixa está).
+  O log virou **Detalhes**, recolhido, e abre sozinho quando algo falha. A
+  coluna é estreita e centralizada (960 px).
+- Os contadores falam em palavras ("7 de 10 músicas baixadas · 2 na fila") e o
+  estado parado diz "Pronto para baixar" em vez de "Ocioso". A barra de cada
+  faixa só aparece enquanto algo acontece.
 - **Progresso:** o texto saiu de dentro do trilho (escuro sobre o acento não se
   lia); rótulo em cima e trilho fino em pílula embaixo.
 - Textos sem "você" nem "nós", como pede o sistema.
