@@ -19,6 +19,11 @@ block_cipher = None
 # reloaded", mesmo com um runtime JavaScript instalado.
 YT_DLP_DATAS = collect_data_files("yt_dlp", includes=["**/*.js"])
 
+# Fontes do tema (Inter e JetBrains Mono, OFL): `aplicacao.carregar_fontes()`
+# procura em pen_drive_maker/assinatura/fonts, relativo ao módulo. Sem estes
+# arquivos o executável abre, mas cai na fonte do sistema.
+FONT_DATAS = [("pen_drive_maker/assinatura/fonts", "pen_drive_maker/assinatura/fonts")]
+
 # Ferramentas externas embutidas (ffmpeg e o runtime JavaScript). O workflow
 # baixa os executáveis para esta pasta antes de compilar; sem ela o build sai
 # enxuto e o programa procura as ferramentas no sistema, como antes.
@@ -60,7 +65,7 @@ a = Analysis(
     ["main.py"],
     pathex=[],
     binaries=BUNDLED_TOOLS,
-    datas=YT_DLP_DATAS + BUNDLED_DOCS,
+    datas=YT_DLP_DATAS + FONT_DATAS + BUNDLED_DOCS,
     # O yt-dlp registra seus próprios hooks do PyInstaller; os extratores são
     # importados dinamicamente e precisam ser coletados inteiros.
     hiddenimports=["yt_dlp", "yt_dlp_ejs", "yt_dlp_ejs.yt.solver"],

@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
 
 from .assinatura import tema
 from .assinatura.comum import definir_papel
+from .assinatura.tema_tokens import ESPACO
 from .store import STATUS_DONE, STATUS_EXCLUDED, STATUS_FAILED, STATUS_PENDING, QueueItem
 
 ROTULO_STATUS = {
@@ -42,7 +43,7 @@ COR_STATUS = {
     STATUS_DONE: "ok",
     STATUS_PENDING: "warn",
     STATUS_FAILED: "bad",
-    STATUS_EXCLUDED: "ink_3",
+    STATUS_EXCLUDED: "ink3",
 }
 
 COLUNAS = ("Status", "Título", "Artista", "Álbum", "Gênero", "Playlists", "Local", "Fixada")
@@ -148,6 +149,8 @@ class PaginaBiblioteca(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(ESPACO["4"], ESPACO["3"], ESPACO["4"], 0)
+        layout.setSpacing(ESPACO["2"])
 
         self.resumo = QLabel()
         definir_papel(self.resumo, "secao")

@@ -198,7 +198,7 @@ def describe_cookie_failure(cfg: "AppConfig", details: List[str]) -> str:
         lines.append("Falha ao carregar cookies.")
 
     lines.append(
-        "Você também pode seguir sem cookies: aumente o intervalo entre downloads, "
+        "Seguir sem cookies é possível: aumentar o intervalo entre downloads, "
         "porque a chance de bloqueio fica maior."
     )
     if detail:

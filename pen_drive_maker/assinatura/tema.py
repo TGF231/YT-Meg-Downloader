@@ -1,126 +1,80 @@
 # -*- coding: utf-8 -*-
-"""Paleta e folha de estilo (QSS) — assinatura visual dos projetos.
+"""Tema MegUI 2.0 para Qt: paleta, densidade e folha de estilo (QSS).
 
-O acento é **#7d0e0e**, um vermelho-escuro de marca. Ele aparece em ações
-primárias, foco, seleção e no topo da aba ativa; nunca em mensagem de erro.
-Essa separação é deliberada: num sistema cujo acento já é vermelho, deixar o
-erro no mesmo tom faz a pessoa parar de enxergar o alerta. Por isso o acento
-é escuro e pouco luminoso, e `bad` é um vermelho vivo e claro — a diferença
-que o olho lê primeiro é de luminosidade, não de matiz.
+Os valores vêm de `tema_tokens.py`, que é **gerado** a partir de
+`megui.tokens.json` (o gerador é `gerar/gerar_tema.py`, do sistema de design).
+Nada aqui escreve cor, medida ou fonte à mão: se um valor falta, ele entra
+primeiro nos tokens.
 
-No tema escuro o acento **não** vira vermelho puro: sobe só até um tijolo
-(#C4302A), o suficiente para ter contraste de borda sobre o fundo sem passar
-a ser lido como alerta. O texto sobre o acento continua branco nos dois temas.
+A identidade, em uma linha: acento vermelho-escuro `#7D0E0E`, fixo nos dois
+temas, só na ação primária; botão, aba e interruptor em pílula; cartão de
+12 px; campo de 8 px; Inter na interface e JetBrains Mono nos números.
 
-As cores semânticas (ok/aviso/erro/info) ficam separadas do acento de
-propósito, para que "atenção" nunca se confunda com "isto é clicável".
+Duas coisas que o QSS não faz, e como o kit as resolve:
+
+* **Pílula.** O Qt ignora `border-radius: 999px` (a borda fica reta). O raio
+  tem de ser a metade da altura do controle — por isso a altura sai dos tokens
+  de densidade e o raio é calculado, nunca escrito.
+* **Sombra.** O QSS não tem `box-shadow`. As duas sombras do sistema (elevada
+  e de janela) ficam de fora; o contorno de 1 px já separa o cartão do fundo.
+  O brilho da ação primária é o único efeito, e entra por
+  `QGraphicsDropShadowEffect` em `janela.py`.
 
 Nenhuma cor deve aparecer literal no código da interface: item de tabela,
 pintura em QPainter e destaque de linha puxam daqui, senão o tema escuro os
 deixa ilegíveis.
 """
 
-from dataclasses import dataclass
-
-# ------------------------------------------------------------------ fontes
-FONT_UI = '"Segoe UI", "Noto Sans", sans-serif'
-FONT_MONO = '"Cascadia Mono", "Consolas", monospace'
-
-
-@dataclass(frozen=True)
-class Paleta:
-    nome: str
-    bg: str                # fundo da janela
-    surface: str           # painéis, campos e fundo das tabelas
-    surface_2: str         # faixas, cabeçalhos, barra de título e rodapé
-    sunken: str            # fundo de listas e campos rebaixados
-    linha_alt: str         # linha alternada da tabela
-    somente_leitura: str   # célula derivada, não editável
-    ink: str               # texto principal
-    ink_2: str             # texto secundário
-    ink_3: str             # dicas e rótulos apagados
-    border: str            # linha de grade e divisórias
-    border_2: str          # borda de campo e contorno de widget
-    accent: str            # marca: ações primárias, foco e seleção
-    accent_hover: str
-    accent_soft: str       # fundo de seleção
-    on_accent: str         # texto sobre o acento
-    ok: str                # sucesso / confere
-    warn: str              # atenção
-    bad: str               # erro / divergência
-    info: str              # informação estrutural, links
-
-
-CLARO = Paleta(
-    nome="claro",
-    bg="#F4F6F8",
-    surface="#FFFFFF",
-    surface_2="#E9EDF1",
-    sunken="#FBFCFD",
-    linha_alt="#F7F9FB",
-    somente_leitura="#EFF2F5",
-    ink="#16202A",
-    ink_2="#4A5A6A",
-    ink_3="#74848F",
-    border="#D2DAE2",
-    border_2="#BAC5D0",
-    accent="#7D0E0E",
-    accent_hover="#5C0A0A",
-    accent_soft="#F6E7E6",
-    on_accent="#FFFFFF",
-    ok="#15803D",
-    warn="#A16207",
-    bad="#D92D20",
-    info="#1565C0",
+from .tema_tokens import (
+    CLARO, DENSIDADES as _DENSIDADES_TOKENS, ELEVACAO, ESCALA_TIPO, ESCURO,
+    ESPACO, FONT_MONO, FONT_UI, LAYOUT, PESOS, RAIOS,
 )
 
-ESCURO = Paleta(
-    nome="escuro",
-    bg="#0F1620",
-    surface="#18212C",
-    surface_2="#212C39",
-    sunken="#131C25",
-    linha_alt="#1C2632",
-    somente_leitura="#222C38",
-    ink="#E3E9EF",
-    ink_2="#94A4B5",
-    ink_3="#6E7F91",
-    border="#2B3745",
-    border_2="#3A4857",
-    accent="#C4302A",
-    accent_hover="#DC4A42",
-    accent_soft="#2E1616",
-    on_accent="#FFFFFF",
-    ok="#4ADE80",
-    warn="#FBBF24",
-    bad="#FF8A8A",
-    info="#60A5FA",
-)
+# Peso médio (botão, aba) e forte (rótulo de grupo, ação primária).
+PESO_MEDIO = PESOS[1]
+PESO_FORTE = PESOS[2]
 
 # ------------------------------------------------------------- densidade
-# Numa tela apertada, alguns pixels de padding a menos por linha valem uma
-# coluna inteira a mais visível. A densidade só mexe em espaçamento e corpo
-# de fonte — cor e borda seguem iguais nas duas.
-DENSIDADES = {
-    "normal": {"fonte": "9pt", "celula": "2px 4px", "aba": "6px 14px",
-               "botao": "5px 13px", "campo": "4px 7px", "cabecalho": "5px 6px"},
-    "compacta": {"fonte": "8pt", "celula": "1px 3px", "aba": "4px 10px",
-                 "botao": "4px 10px", "campo": "3px 5px",
-                 "cabecalho": "3px 5px"},
-}
+# Densidade é multiplicador sobre a escala, não uma tabela paralela: altura de
+# linha e de controle vêm dos tokens, o espaçamento é derivado. Cor, borda,
+# raio e corpo de fonte seguem iguais nas duas.
 _densidade = "normal"
 
 
 def definir_densidade(nome):
     """'normal' ou 'compacta'. Devolve a densidade ativa."""
     global _densidade
-    if nome in DENSIDADES:
+    if nome in _DENSIDADES_TOKENS:
         _densidade = nome
     return _densidade
 
 
 def densidade():
     return _densidade
+
+
+def medidas():
+    """Medidas do tema ativo, em px, derivadas dos tokens."""
+    d = _DENSIDADES_TOKENS[_densidade]
+    k = d["multiplicador"]
+
+    def esp(passo):
+        # meio-passo (2 px) é o menor valor que a escala admite
+        return max(ESPACO["meio"], int(round(ESPACO[str(passo)] * k / ESPACO["meio"])
+                                       * ESPACO["meio"]))
+
+    controle = d["alturaControle"]
+    return {
+        "controle": controle,
+        "linha": d["alturaLinha"],
+        # raio de pílula = metade da altura (o Qt não aceita 999px)
+        "pilula": controle // 2,
+        "campo": RAIOS["campo"],
+        "cartao": RAIOS["cartao"],
+        "base": RAIOS["base"],
+        "esp_2": esp(2), "esp_3": esp(3), "esp_4": esp(4), "esp_6": esp(6),
+        "cartao_interno": esp(4) + esp(1),   # 20 px no normal
+    }
 
 
 _ativa = CLARO
@@ -141,41 +95,79 @@ def e_escuro():
     return _ativa is ESCURO
 
 
+def brilho():
+    """(R, G, B, A) do brilho da ação primária, lido do token `elevacao.brilho`.
+
+    O QSS não tem `box-shadow`; o brilho é o único efeito do sistema e entra
+    por `QGraphicsDropShadowEffect`, que precisa dos componentes separados.
+    """
+    import re
+    r, g, b, a = (float(x) for x in re.findall(r"[\d.]+", ELEVACAO["brilho"]))
+    return int(r), int(g), int(b), int(round(a * 255))
+
+
 def folha_estilo():
     """Folha de estilo completa, com os ícones desenhados em runtime."""
     from . import icones
     p = _ativa
-    d = DENSIDADES[_densidade]
+    m = medidas()
     art = icones.caminhos(p)
-    check = art["check"]
-    chevron = art["chevron"]
-    chevron_off = art["chevron_off"]
+    ctrl = m["controle"]
+    interno = ctrl - 2                      # altura útil: o contorno de 1 px é por fora
+    pil = m["pilula"]
+    corpo = ESCALA_TIPO["corpo"]["pt"]
+    dica = ESCALA_TIPO["dica"]["pt"]
+    titulo = ESCALA_TIPO["titulo"]["pt"]
+    rodape = LAYOUT["rodape"]
 
     return f"""
 QWidget {{
     background: {p.bg};
     color: {p.ink};
     font-family: {FONT_UI};
-    font-size: {d['fonte']};
+    font-size: {corpo};
 }}
 QMainWindow, QDialog {{ background: {p.bg}; }}
+/* o peso forte do título do cartão (QGroupBox) não se propaga aos filhos; fica
+   aqui no começo para as regras de botão, rótulo e cabeçalho, que vêm depois,
+   reafirmarem o peso delas */
+QGroupBox * {{ font-weight: 400; }}
 
 /* ------------------------------------------------- barra de título
    A janela continua nativa (ver janela_nativa): a faixa abaixo só desenha.
-   Os botões precisam de fundo próprio no hover para dar retorno de clique,
-   já que o resto da barra é área de arrasto do Windows. */
+   Fica no fundo da janela, sem divisória: com a faixa de abas logo abaixo
+   as duas formam um cabeçalho só. Os botões precisam de fundo próprio no
+   hover para dar retorno de clique, já que o resto da barra é área de
+   arrasto do Windows. */
 QWidget#barraTitulo {{
-    background: {p.surface_2};
-    border-bottom: 1px solid {p.border};
+    background: {p.bg};
+    border: none;
 }}
 QWidget#barraTitulo QLabel {{ background: transparent; }}
-QLabel[role="tituloApp"] {{ color: {p.ink}; font-weight: 700; }}
-QLabel[role="tituloCtx"] {{ color: {p.ink_2}; }}
+QLabel[role="tituloApp"] {{ color: {p.ink}; font-weight: {PESO_FORTE}; }}
+QLabel[role="tituloCtx"] {{ color: {p.ink2}; }}
+QLabel[role="marca"] {{
+    background: {p.surface2};
+    color: {p.ink};
+    border: 1px solid {p.border};
+    border-radius: 9px;
+    padding: 0 {m['esp_3']}px;
+    font-size: {dica};
+}}
+QLabel[role="marcaAviso"] {{
+    background: transparent;
+    color: {p.warn};
+    border: 1px solid {p.warn};
+    border-radius: 9px;
+    padding: 0 {m['esp_2']}px;
+    font-size: {dica};
+    font-weight: {PESO_FORTE};
+}}
 QWidget#barraTitulo QToolButton {{
     background: transparent;
-    color: {p.ink_2};
+    color: {p.ink2};
     border: none;
-    border-radius: 0;
+    border-radius: {m['base']}px;
     padding: 0;
     font-size: 11pt;
 }}
@@ -191,140 +183,182 @@ QWidget#barraTitulo QToolButton#btn_fechar:hover {{
     background: {p.bad}; color: #FFFFFF;
 }}
 
-/* ------------------------------------------------------ barra de ações */
+/* ------------------------------------------------------- faixa de abas
+   Aba = pílula. Em repouso é só rótulo; a ativa sobe na superfície
+   (surface2 + contorno) com peso forte, sem linha de acento. */
+QWidget#faixaAbas {{ background: {p.bg}; border: none; }}
+QWidget#faixaAbas QToolButton {{
+    background: transparent;
+    color: {p.ink2};
+    border: 1px solid transparent;
+    border-radius: {pil}px;
+    min-height: {interno}px;
+    padding: 0 {m['esp_4']}px;
+    font-weight: 400;
+}}
+QWidget#faixaAbas QToolButton:hover {{ color: {p.ink}; }}
+QWidget#faixaAbas QToolButton:checked {{
+    background: {p.surface2};
+    color: {p.ink};
+    border: 1px solid {p.border};
+    font-weight: {PESO_FORTE};
+}}
+QWidget#faixaAbas QToolButton:disabled {{ color: {p.ink3}; }}
+
+/* ------------------------------------------------------ barra de ações
+   As ações vivem no corpo, no topo do conteúdo, no fundo da janela. */
 QToolBar {{
-    background: {p.surface_2};
+    background: {p.bg};
     border: none;
-    border-bottom: 1px solid {p.border};
-    padding: 3px 4px;
-    spacing: 2px;
+    padding: {m['esp_3']}px {m['esp_4']}px 0 {m['esp_4']}px;
+    spacing: {m['esp_2']}px;
 }}
 QToolBar::separator {{
-    background: {p.border_2};
+    background: {p.border};
     width: 1px;
-    margin: 4px 6px;
+    margin: {m['esp_2']}px {m['esp_2']}px;
 }}
+QToolBar QLabel {{ background: transparent; color: {p.ink3}; }}
+
+/* botão = pílula na superfície, com contorno; cor cheia é só da ação primária */
 QToolButton {{
-    background: transparent;
-    color: {p.ink_2};
-    border: 1px solid transparent;
-    border-radius: 4px;
-    padding: 5px 11px;
-}}
-QToolButton:hover {{
-    background: {p.surface}; color: {p.ink}; border-color: {p.border_2};
-}}
-QToolButton:pressed {{ background: {p.border}; }}
-QToolButton:disabled {{ color: {p.ink_3}; }}
-/* botão-interruptor: moldura de acento enquanto o painel está aberto, para
-   ficar claro que é um estado, não um clique que passou */
-QToolBar QToolButton:checked {{
-    background: {p.accent_soft};
+    background: {p.surface};
     color: {p.ink};
-    border: 1px solid {p.accent};
-    font-weight: 600;
+    border: 1px solid {p.border};
+    border-radius: {pil}px;
+    min-height: {interno}px;
+    padding: 0 {m['esp_4']}px;
+    font-weight: {PESO_MEDIO};
 }}
-QToolBar QToolButton:checked:hover {{ background: {p.accent_soft}; }}
+QToolButton:hover {{ border-color: {p.border2}; }}
+QToolButton:pressed {{ background: {p.surface2}; border-color: {p.border2}; }}
+QToolButton:disabled {{
+    background: transparent; color: {p.ink3}; border-color: {p.border};
+}}
+QToolButton:focus {{ border-color: {p.accent_linha}; }}
+QToolButton::menu-indicator {{ image: none; width: 0; }}
+QToolButton[popupMode="2"] {{ padding-right: {m['esp_4']}px; }}
 
 QMenu {{
     background: {p.surface};
     color: {p.ink};
-    border: 1px solid {p.border_2};
-    padding: 4px;
+    border: 1px solid {p.border};
+    padding: {m['esp_2']}px;
 }}
-QMenu::item {{ padding: 6px 22px 6px 14px; border-radius: 3px; }}
+QMenu::item {{
+    padding: {m['esp_2']}px {m['esp_4'] + 8}px {m['esp_2']}px {m['esp_3']}px;
+    border-radius: {m['campo']}px;
+    background: transparent;
+}}
 QMenu::item:selected {{ background: {p.accent_soft}; color: {p.ink}; }}
-QMenu::item:disabled {{ color: {p.ink_3}; }}
-QMenu::separator {{ height: 1px; background: {p.border}; margin: 4px 8px; }}
+QMenu::item:disabled {{ color: {p.ink3}; }}
+QMenu::separator {{ height: 1px; background: {p.border}; margin: 4px {m['esp_2']}px; }}
+QMenu::indicator {{ width: 14px; height: 14px; }}
+QMenu::indicator:checked {{ image: url("{art['check_menu']}"); }}
+QMenu::right-arrow {{ image: url("{art['seta_direita']}"); width: 10px; height: 10px; }}
 
+/* ---------------------------------------------------------------- rodapé
+   Só informação, nunca ação. */
 QStatusBar {{
-    background: {p.surface_2};
-    color: {p.ink_2};
+    background: {p.bg};
+    color: {p.ink2};
     border-top: 1px solid {p.border};
+    min-height: {rodape - 1}px;   /* + 1 px de borda = 28 */
+    max-height: {rodape - 1}px;
+    font-size: {dica};
 }}
 QStatusBar::item {{ border: none; }}
+QStatusBar QLabel {{ background: transparent; color: {p.ink2}; font-size: {dica}; }}
+QLabel[role="versao"] {{ font-family: {FONT_MONO}; color: {p.ink3}; }}
 
-/* ---------------------------------------------------------------- abas */
+/* ---------------------------------------------------------------- abas
+   Abas de QTabWidget (diálogos): mesma pílula da faixa de abas. */
 QTabWidget::pane {{
     background: {p.surface};
     border: 1px solid {p.border};
-    border-radius: 4px;
+    border-radius: {m['cartao']}px;
     top: -1px;
 }}
 QTabBar::tab {{
-    background: {p.sunken};
-    color: {p.ink_3};
-    border: 1px solid {p.border};
-    border-bottom: none;
-    border-top-left-radius: 4px;
-    border-top-right-radius: 4px;
-    padding: {d['aba']};
-    margin-right: 2px;
+    background: transparent;
+    color: {p.ink2};
+    border: 1px solid transparent;
+    border-radius: {pil}px;
+    padding: 0 {m['esp_4']}px;
+    min-height: {interno}px;
+    margin-right: {m['esp_2']}px;
 }}
 QTabBar::tab:selected {{
-    background: {p.surface};
+    background: {p.surface2};
     color: {p.ink};
-    font-weight: 600;
-    border-top: 2px solid {p.accent};
-    padding-top: 5px;
+    font-weight: {PESO_FORTE};
+    border: 1px solid {p.border};
 }}
-QTabBar::tab:hover:!selected {{ color: {p.ink_2}; background: {p.surface_2}; }}
+QTabBar::tab:hover:!selected {{ color: {p.ink}; }}
+QTabBar QToolButton {{ border: none; background: transparent; }}
+QTabBar::scroller {{ width: 20px; }}
+QTabBar QToolButton::left-arrow {{ image: url("{art['seta_esquerda']}"); }}
+QTabBar QToolButton::right-arrow {{ image: url("{art['seta_direita']}"); }}
 
 /* ------------------------------------------------------------- tabelas
    Tabela é lida em varredura vertical: a linha divisória precisa ser
    discreta para não competir com o dado, e a célula selecionada tem de se
    destacar sem escondê-lo — daí o acento suave com o texto preservado, em
-   vez de fundo sólido. */
+   vez de fundo sólido. A tabela é um cartão (12 px, contorno de 1 px). */
 QTableWidget, QTableView {{
     background: {p.surface};
     alternate-background-color: {p.linha_alt};
     color: {p.ink};
     gridline-color: {p.border};
-    border: 1px solid {p.border_2};
-    border-radius: 4px;
+    border: 1px solid {p.border};
+    border-radius: {m['cartao']}px;
     selection-background-color: {p.accent_soft};
     selection-color: {p.ink};
     outline: none;
 }}
-QTableWidget::item, QTableView::item {{ padding: {d['celula']}; }}
+QTableWidget::item, QTableView::item {{ padding: 2px 4px; }}
 QTableWidget::item:selected, QTableView::item:selected {{
     background: {p.accent_soft};
     color: {p.ink};
 }}
 QTableWidget QLineEdit {{
-    border: 1px solid {p.accent};
+    border: 1px solid {p.accent_linha};
     border-radius: 0;
     padding: 1px 3px;
 }}
 
+QHeaderView {{ background: {p.surface2}; border: none; }}
 QHeaderView::section {{
-    background: {p.surface_2};
-    color: {p.ink_2};
+    background: {p.surface2};
+    color: {p.ink2};
     border: none;
     border-right: 1px solid {p.border};
-    border-bottom: 1px solid {p.border_2};
-    padding: {d['cabecalho']};
-    font-weight: 600;
+    border-bottom: 1px solid {p.border2};
+    padding: 5px 6px;
+    font-weight: {PESO_FORTE};
 }}
 QHeaderView::section:hover {{ background: {p.border}; color: {p.ink}; }}
 QHeaderView::section:vertical {{
-    border-right: 1px solid {p.border_2};
-    color: {p.ink_3};
+    border-right: 1px solid {p.border2};
+    color: {p.ink3};
     font-weight: 400;
 }}
+QHeaderView::up-arrow {{ image: url("{art['seta_cima']}"); width: 10px; height: 10px; }}
+QHeaderView::down-arrow {{ image: url("{art['seta_baixo']}"); width: 10px; height: 10px; }}
 QTableCornerButton::section {{
-    background: {p.surface_2};
+    background: {p.surface2};
     border: none;
-    border-bottom: 1px solid {p.border_2};
+    border-bottom: 1px solid {p.border2};
 }}
 
 QTreeWidget, QTreeView, QListWidget, QListView {{
-    background: {p.sunken};
+    background: {p.surface};
     color: {p.ink};
-    border: 1px solid {p.border_2};
-    border-radius: 4px;
+    border: 1px solid {p.border};
+    border-radius: {m['cartao']}px;
     outline: none;
 }}
+QTreeWidget::item, QTreeView::item {{ min-height: {m['linha'] - 8}px; }}
 QTreeWidget::item:selected, QTreeView::item:selected,
 QListWidget::item:selected, QListView::item:selected {{
     background: {p.accent_soft}; color: {p.ink};
@@ -336,90 +370,147 @@ QListWidget::item:selected, QListView::item:selected {{
    mesmo estilo. Trocar a propriedade em runtime exige unpolish/polish — use
    `assinatura.comum.definir_papel`. */
 QLabel {{ background: transparent; color: {p.ink}; }}
-QLabel[role="secao"] {{ font-weight: 700; letter-spacing: 1px; }}
-QLabel[role="info"] {{ color: {p.ink_2}; }}
-QLabel[role="dica"] {{ color: {p.ink_3}; }}
-QLabel[role="mono"] {{ font-family: {FONT_MONO}; color: {p.ink_2}; }}
-QLabel[role="ok"] {{ color: {p.ok}; font-weight: bold; }}
+QLabel[role="secao"] {{
+    color: {p.ink2}; font-size: {dica}; font-weight: {PESO_FORTE}; letter-spacing: 1px;
+}}
+QLabel[role="info"] {{ color: {p.ink2}; }}
+QLabel[role="dica"] {{ color: {p.ink3}; font-size: {dica}; }}
+QLabel[role="mono"] {{ font-family: {FONT_MONO}; color: {p.ink2}; }}
+QLabel[role="ok"] {{ color: {p.ok}; font-weight: {PESO_FORTE}; }}
 QLabel[role="aviso"] {{ color: {p.warn}; }}
-QLabel[role="erro"] {{ color: {p.bad}; font-weight: bold; }}
+QLabel[role="erro"] {{ color: {p.bad}; font-weight: {PESO_FORTE}; }}
 QLabel[role="tituloInicial"] {{
-    color: {p.ink}; font-size: 15pt; font-weight: 700;
+    color: {p.ink}; font-size: {titulo}; font-weight: {PESO_FORTE};
 }}
 QLabel[role="solte"] {{
-    color: {p.ink_3};
-    border: 2px dashed {p.border_2};
-    border-radius: 6px;
+    color: {p.ink3};
+    border: 2px dashed {p.border2};
+    border-radius: {m['campo']}px;
     padding: 10px;
 }}
 
 /* ------------------------------------------------------------- botões */
 QPushButton {{
     background: {p.surface};
-    color: {p.ink_2};
-    border: 1px solid {p.border_2};
-    border-radius: 4px;
-    padding: {d['botao']};
-    min-height: 15px;
+    color: {p.ink};
+    border: 1px solid {p.border};
+    border-radius: {pil}px;
+    padding: 0 {m['esp_4']}px;
+    min-height: {interno}px;
+    font-weight: {PESO_MEDIO};
 }}
-QPushButton:hover {{ background: {p.surface_2}; color: {p.ink}; }}
-QPushButton:pressed {{ background: {p.border}; }}
+QPushButton:hover {{ border-color: {p.border2}; }}
+QPushButton:pressed {{ background: {p.surface2}; border-color: {p.border2}; }}
+QPushButton:focus {{ border-color: {p.accent_linha}; }}
 QPushButton:disabled {{
-    background: {p.bg}; color: {p.ink_3}; border-color: {p.border};
+    background: transparent; color: {p.ink3}; border-color: {p.border};
 }}
+/* a ação primária: o único elemento com o acento cheio */
 QPushButton[role="accent"] {{
     background: {p.accent};
     color: {p.on_accent};
-    border: 1px solid {p.accent};
-    font-weight: 600;
-    padding: 6px 15px;
+    border: 1px solid {p.accent_hover};
+    font-weight: {PESO_FORTE};
+    padding: 0 {m['esp_4'] + m['esp_2']}px;
 }}
 QPushButton[role="accent"]:hover {{
     background: {p.accent_hover}; border-color: {p.accent_hover};
 }}
+QPushButton[role="accent"]:focus {{ border: 1px solid {p.accent_linha}; }}
 QPushButton[role="accent"]:disabled {{
-    background: {p.border_2}; border-color: {p.border_2}; color: {p.bg};
+    background: {p.border2}; border-color: {p.border2}; color: {p.bg};
 }}
 QPushButton[role="perigo"] {{
     background: transparent; color: {p.bad}; border: 1px solid {p.bad};
 }}
 QPushButton[role="perigo"]:hover {{ background: {p.bad}; color: #FFFFFF; }}
 
-/* ------------------------------------------------------------- campos */
-QLineEdit, QSpinBox, QDoubleSpinBox, QDateEdit, QPlainTextEdit, QTextEdit {{
-    background: {p.sunken};
+/* ação primária flutuante: pílula sobre o conteúdo, sempre com rótulo */
+QPushButton#acaoPrimaria {{
+    background: {p.accent};
+    color: {p.on_accent};
+    border: 1px solid {p.accent_hover};
+    border-radius: {LAYOUT['acaoFlutuante']['tamanho'] // 2}px;
+    min-height: {LAYOUT['acaoFlutuante']['tamanho'] - 2}px;
+    padding: 0 {m['esp_6']}px;
+    font-weight: {PESO_FORTE};
+}}
+QPushButton#acaoPrimaria:hover {{ background: {p.accent_hover}; }}
+QPushButton#acaoPrimaria:focus {{ border: 1px solid {p.accent_linha}; }}
+QPushButton#acaoPrimaria:disabled {{
+    background: {p.border2}; border-color: {p.border2}; color: {p.bg};
+}}
+
+/* ------------------------------------------------------------- campos
+   Campo de uma linha é preenchimento (surface2) sem contorno em repouso;
+   o contorno aparece no hover e o anel de foco é de 1 px em accent_linha.
+   Desabilitado é o inverso: sem preenchimento, só um contorno fraco. */
+QLineEdit, QSpinBox, QDoubleSpinBox, QDateEdit {{
+    background: {p.surface2};
     color: {p.ink};
-    border: 1px solid {p.border_2};
-    border-radius: 4px;
-    padding: {d['campo']};
+    border: 1px solid transparent;
+    border-radius: {m['campo']}px;
+    min-height: {interno - 2}px;
+    padding: 0 {m['esp_2'] - 1}px;
     selection-background-color: {p.accent_soft};
     selection-color: {p.ink};
 }}
+QPlainTextEdit, QTextEdit {{
+    background: {p.sunken};
+    color: {p.ink};
+    border: 1px solid {p.border};
+    border-radius: {m['campo']}px;
+    padding: 4px {m['esp_2']}px;
+    selection-background-color: {p.accent_soft};
+    selection-color: {p.ink};
+}}
+QLineEdit:hover, QSpinBox:hover, QDoubleSpinBox:hover, QDateEdit:hover,
+QComboBox:hover {{ border-color: {p.border2}; }}
 QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QDateEdit:focus,
-QPlainTextEdit:focus, QTextEdit:focus {{ border-color: {p.accent}; }}
-QLineEdit:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled {{
-    background: {p.bg}; color: {p.ink_3}; border-color: {p.border};
+QPlainTextEdit:focus, QTextEdit:focus, QComboBox:focus {{
+    border-color: {p.accent_linha};
+}}
+QLineEdit:read-only {{ background: {p.somente_leitura}; }}
+QLineEdit:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled,
+QDateEdit:disabled {{
+    background: transparent; color: {p.ink3}; border-color: {p.border};
 }}
 QLineEdit[mono="true"] {{ font-family: {FONT_MONO}; }}
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow, QDateEdit::up-arrow {{
+    image: url("{art['seta_cima']}"); width: 10px; height: 10px;
+}}
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow, QDateEdit::down-arrow {{
+    image: url("{art['seta_baixo']}"); width: 10px; height: 10px;
+}}
+QSpinBox::up-arrow:disabled, QDoubleSpinBox::up-arrow:disabled {{
+    image: url("{art['seta_cima_off']}");
+}}
+QSpinBox::down-arrow:disabled, QDoubleSpinBox::down-arrow:disabled {{
+    image: url("{art['seta_baixo_off']}");
+}}
+QSpinBox::up-button, QSpinBox::down-button,
+QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {{
+    background: transparent; border: none; width: 18px;
+}}
 
 QComboBox {{
-    background: {p.surface};
+    background: {p.surface2};
     color: {p.ink};
-    border: 1px solid {p.border_2};
-    border-radius: 4px;
-    padding: {d['campo']};
+    border: 1px solid transparent;
+    border-radius: {m['campo']}px;
+    min-height: {interno - 2}px;
+    padding: 0 {m['esp_2'] + 1}px;
 }}
-QComboBox:focus {{ border-color: {p.accent}; }}
 QComboBox:disabled {{
-    background: {p.bg}; color: {p.ink_3}; border-color: {p.border};
+    background: transparent; color: {p.ink3}; border-color: {p.border};
 }}
-QComboBox::drop-down {{ border: none; width: 20px; }}
-QComboBox::down-arrow {{ image: url("{chevron}"); width: 12px; height: 12px; }}
-QComboBox::down-arrow:disabled {{ image: url("{chevron_off}"); }}
+QComboBox::drop-down {{ border: none; width: 22px; }}
+QComboBox::down-arrow {{ image: url("{art['chevron']}"); width: 12px; height: 12px; }}
+QComboBox::down-arrow:disabled {{ image: url("{art['chevron_off']}"); }}
 QComboBox QAbstractItemView {{
     background: {p.surface};
     color: {p.ink};
-    border: 1px solid {p.border_2};
+    border: 1px solid {p.border};
     selection-background-color: {p.accent_soft};
     selection-color: {p.ink};
     outline: none;
@@ -427,75 +518,93 @@ QComboBox QAbstractItemView {{
 }}
 
 QCheckBox, QRadioButton {{
-    background: transparent; color: {p.ink_2}; spacing: 7px;
+    background: transparent; color: {p.ink2}; spacing: 7px;
 }}
-QCheckBox:disabled, QRadioButton:disabled {{ color: {p.ink_3}; }}
-QCheckBox::indicator {{
+QCheckBox:disabled, QRadioButton:disabled {{ color: {p.ink3}; }}
+QCheckBox::indicator, QRadioButton::indicator {{
     width: 14px; height: 14px;
-    border: 1px solid {p.border_2};
-    border-radius: 3px;
+    border: 1px solid {p.border2};
     background: {p.surface};
 }}
-QCheckBox::indicator:hover {{ border-color: {p.accent}; }}
+QCheckBox::indicator {{ border-radius: 3px; }}
+QRadioButton::indicator {{ border-radius: 8px; }}
+QCheckBox::indicator:hover, QRadioButton::indicator:hover {{
+    border-color: {p.accent_linha};
+}}
 QCheckBox::indicator:checked {{
     background: {p.accent};
     border-color: {p.accent};
-    image: url("{check}");
+    image: url("{art['check']}");
 }}
-QCheckBox::indicator:disabled {{
+QRadioButton::indicator:checked {{
+    background: {p.accent};
+    border-color: {p.accent};
+    image: url("{art['ponto']}");
+}}
+QCheckBox::indicator:disabled, QRadioButton::indicator:disabled {{
     background: {p.bg}; border-color: {p.border};
 }}
 
+/* seção é cartão: fundo de painel, 12 px, contorno de 1 px, título por
+   dentro em cima, em peso forte. O peso do cartão se propaga aos filhos, então
+   eles voltam ao normal logo abaixo (e as regras de botão e rótulo, que vêm
+   depois, reafirmam o peso delas). */
 QGroupBox {{
-    background: transparent;
+    font-weight: {PESO_FORTE};
+    background: {p.surface};
     border: 1px solid {p.border};
-    border-radius: 4px;
-    margin-top: 10px;
-    padding-top: 8px;
+    border-radius: {m['cartao']}px;
+    margin-top: 0;
+    padding: {m['cartao_interno'] + 18}px {m['cartao_interno']}px {m['cartao_interno']}px {m['cartao_interno']}px;
 }}
 QGroupBox::title {{
-    subcontrol-origin: margin;
-    left: 9px;
-    padding: 0 5px;
-    color: {p.ink_2};
-    font-weight: 600;
+    subcontrol-origin: padding;
+    subcontrol-position: top left;
+    left: {m['cartao_interno']}px;
+    top: {m['esp_3']}px;
+    padding: 0;
+    color: {p.ink};
+    font-weight: {PESO_FORTE};
 }}
 
-/* -------------------------------------------------------------- barras */
+/* -------------------------------------------------------------- barras
+   Trilho em pílula, preenchimento no acento. */
 QProgressBar {{
-    background: {p.surface_2};
+    background: {p.surface2};
     border: 1px solid {p.border};
-    border-radius: 7px;
-    height: 14px;
+    border-radius: 5px;
+    min-height: 10px;
+    max-height: 10px;
     text-align: center;
-    color: {p.ink_2};
+    color: {p.ink};
+    font-size: {dica};
 }}
-QProgressBar::chunk {{ background: {p.accent}; border-radius: 6px; }}
+QProgressBar::chunk {{ background: {p.accent}; border-radius: 4px; }}
 
-QScrollBar:vertical {{ background: {p.bg}; width: 11px; margin: 0; }}
+QScrollBar:vertical {{ background: transparent; width: 11px; margin: 0; }}
 QScrollBar::handle:vertical {{
-    background: {p.border_2}; border-radius: 5px; min-height: 24px;
+    background: {p.border2}; border-radius: 5px; min-height: 24px;
 }}
-QScrollBar::handle:vertical:hover {{ background: {p.ink_3}; }}
-QScrollBar:horizontal {{ background: {p.bg}; height: 11px; margin: 0; }}
+QScrollBar::handle:vertical:hover {{ background: {p.ink3}; }}
+QScrollBar:horizontal {{ background: transparent; height: 11px; margin: 0; }}
 QScrollBar::handle:horizontal {{
-    background: {p.border_2}; border-radius: 5px; min-width: 24px;
+    background: {p.border2}; border-radius: 5px; min-width: 24px;
 }}
-QScrollBar::handle:horizontal:hover {{ background: {p.ink_3}; }}
+QScrollBar::handle:horizontal:hover {{ background: {p.ink3}; }}
 QScrollBar::add-line, QScrollBar::sub-line {{ height: 0; width: 0; }}
 QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
 
-QSplitter::handle {{ background: {p.border}; }}
-QSplitter::handle:hover {{ background: {p.accent}; }}
+QSplitter::handle {{ background: transparent; }}
+QSplitter::handle:hover {{ background: {p.border2}; }}
 
 /* ------------------------------------------------------------ diversos */
 QFrame[role="divisor"] {{
     background: {p.border}; max-height: 1px; border: none;
 }}
 QToolTip {{
-    background: {p.ink};
-    color: {p.surface};
-    border: none;
+    background: {p.surface};
+    color: {p.ink};
+    border: 1px solid {p.border};
     padding: 5px 7px;
 }}
 QMessageBox {{ background: {p.bg}; }}

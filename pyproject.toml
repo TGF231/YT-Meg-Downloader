@@ -50,5 +50,9 @@ pen-drive-maker = "pen_drive_maker.gui:main"
 # wheel sai sem ele e o programa instalado quebra no import.
 packages = ["pen_drive_maker", "pen_drive_maker.assinatura"]
 
+# As fontes embarcadas (Inter e JetBrains Mono, OFL) vão junto do pacote.
+[tool.setuptools.package-data]
+"pen_drive_maker.assinatura" = ["fonts/*"]
+
 [tool.setuptools.dynamic]
 version = { attr = "pen_drive_maker.__version__" }

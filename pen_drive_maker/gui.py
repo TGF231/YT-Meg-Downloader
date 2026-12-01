@@ -22,7 +22,6 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QMessageBox,
     QPlainTextEdit,
-    QProgressBar,
     QPushButton,
     QSpinBox,
     QSplitter,
@@ -36,9 +35,11 @@ from PySide6.QtWidgets import (
 
 from . import __version__
 from .assinatura import tema
-from .assinatura.acoes import BARRA, OCULTA, Acao
+from .assinatura.acoes import ABAS, BARRA, FLUTUANTE, OCULTA, Acao
+from .assinatura.componentes import BarraProgresso
 from .assinatura.comum import ajustes, como_bool, definir_papel
 from .assinatura.janela import JanelaBase
+from .assinatura.tema_tokens import ESPACO
 from .biblioteca_ui import PaginaBiblioteca, TarefaThread
 from .config import AUDIO_FORMATS, BROWSERS, AppConfig
 from .downloader import DownloadEngine, EngineCallbacks, check_cookies
@@ -69,7 +70,7 @@ APP_NOME = "Pen Drive Maker"
 
 # Papéis de log, resolvidos em cores do tema a cada repintura.
 NIVEIS_LOG = {
-    "debug": "ink_2",
+    "debug": "ink2",
     "info": "ink",
     "ok": "ok",
     "warn": "warn",
@@ -333,11 +334,12 @@ class MainWindow(JanelaBase):
     ROTULO_MENUS = "Menu"
     MENUS = (("fila", "Fila"), ("biblioteca", "Biblioteca"), ("ferramentas", "Ferramentas"))
     ACOES = (
-        Acao("act_pg_baixar", "Baixar", "mostrar_baixar", onde=BARRA, alternavel=True),
-        Acao("act_pg_biblioteca", "Biblioteca", "mostrar_biblioteca", onde=BARRA,
+        Acao("act_pg_baixar", "Baixar", "mostrar_baixar", onde=ABAS, alternavel=True),
+        Acao("act_pg_biblioteca", "Biblioteca", "mostrar_biblioteca", onde=ABAS,
              alternavel=True),
-        Acao("act_iniciar", "Iniciar / Retomar", "iniciar", quando="parado", onde=BARRA,
-             separador=True),
+        # a ação primária da tela: pílula com o acento, flutuando sobre o conteúdo
+        Acao("act_iniciar", "Iniciar / retomar", "iniciar", quando="parado",
+             onde=FLUTUANTE),
         Acao("act_pausar", "Pausar", "alternar_pausa", quando="rodando", onde=BARRA),
         Acao("act_parar", "Parar", "parar", quando="rodando", onde=BARRA),
         Acao("act_cancelar_tarefa", "Cancelar tarefa", "cancelar_tarefa", quando="ocupado",
@@ -404,7 +406,7 @@ class MainWindow(JanelaBase):
     DICAS = {
         "act_iniciar": "Começa ou continua a fila. Faixas já baixadas são puladas.",
         "act_verificar": (
-            "Compara a biblioteca com o disco: reconhece arquivos que você moveu, "
+            "Compara a biblioteca com o disco: reconhece arquivos movidos à mão, "
             "aprende arquivos postos à mão e devolve à fila o que foi apagado."
         ),
         "act_reorganizar": (
@@ -414,7 +416,7 @@ class MainWindow(JanelaBase):
         "act_cancelar_tarefa": "Interrompe a tarefa de biblioteca em andamento.",
         "act_identificar": (
             "Procura no YouTube os arquivos sem origem conhecida (pelo nome 'Artista - "
-            "Título' ou pelas tags) e vincula a URL. O que for incerto, você confirma."
+            "Título' ou pelas tags) e vincula a URL. O que for incerto aguarda confirmação."
         ),
         "act_exportar": (
             "Grava a biblioteca — cada música e o local dela — num arquivo, para "
@@ -463,6 +465,9 @@ class MainWindow(JanelaBase):
     def montar_conteudo(self) -> None:
         pagina = QWidget()
         fora = QVBoxLayout(pagina)
+        # 16 px nas bordas e entre cartões, em toda tela
+        fora.setContentsMargins(ESPACO["4"], ESPACO["3"], ESPACO["4"], 0)
+        fora.setSpacing(ESPACO["4"])
         fora.addWidget(self._caixa_playlist())
         fora.addWidget(self._caixa_organizacao())
         fora.addWidget(self._caixa_progresso())
@@ -580,11 +585,9 @@ class MainWindow(JanelaBase):
         self.contadores = QLabel("Total: 0 | Baixadas: 0 | Falhas: 0 | Na fila: 0")
         definir_papel(self.contadores, "secao")
         layout.addWidget(self.contadores)
-        self.barra_playlist = QProgressBar()
-        self.barra_playlist.setFormat("Playlist: %v/%m  (%p%)")
+        self.barra_playlist = BarraProgresso("Playlist: %v/%m  (%p%)")
         layout.addWidget(self.barra_playlist)
-        self.barra_faixa = QProgressBar()
-        self.barra_faixa.setFormat("Agora: %p%")
+        self.barra_faixa = BarraProgresso("Agora: %p%")
         layout.addWidget(self.barra_faixa)
         self.rotulo_status = QLabel("Ocioso")
         layout.addWidget(self.rotulo_status)
@@ -904,7 +907,7 @@ class MainWindow(JanelaBase):
             "Cada música reconhecida recebe tags corretas (título, artista, álbum, "
             "gênero e a URL de origem), é renomeada e movida para a pasta da estrutura "
             "escolhida. A capa já embutida é mantida. Correspondências incertas só "
-            "são aplicadas se você confirmar; o resto não é tocado.",
+            "são aplicadas depois de confirmadas; o resto não é tocado.",
             "Identificar e organizar",
         ):
             return

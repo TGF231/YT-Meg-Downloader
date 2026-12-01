@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
 """Assinatura visual compartilhada dos projetos PySide6.
 
-Acento #7d0e0e, tema claro/escuro, barra de título própria sobre janela
-nativa e janela base montada a partir de uma tabela de ações.
+MegUI 2.0: acento #7D0E0E, tema claro/escuro, botão, aba e interruptor em
+pílula, cartão de 12 px, Inter e JetBrains Mono embarcadas, barra de título
+própria sobre janela nativa e janela base montada a partir de uma tabela de
+ações (faixa de abas, barra de ações e ação primária flutuante).
 
     from assinatura import aplicacao, tema
-    from assinatura.acoes import Acao, BARRA
+    from assinatura.acoes import ABAS, Acao, BARRA, FLUTUANTE
     from assinatura.janela import JanelaBase
 """
 

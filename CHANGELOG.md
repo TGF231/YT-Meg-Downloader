@@ -3,6 +3,28 @@
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o
 versionamento segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.6.0] - 2026-12-01
+
+### Alterado
+
+- **Interface no MegUI 2.0**, a linguagem de megstation.com e do MeUsMe:
+  acento `#7D0E0E` fixo nos dois temas e só na ação primária; botão, aba e
+  interruptor em pílula; cartão de 12 px; campo de 8 px em preenchimento; neutros
+  do Atlassian. O tema agora lê os tokens gerados do sistema, sem valor escrito
+  à mão.
+- **Inter e JetBrains Mono embarcadas** (licença OFL), carregadas sem depender do
+  sistema; os números e caminhos usam a mono.
+- **Estrutura da janela:** barra de título de 44 px, faixa de abas em pílula com
+  *Baixar* e *Biblioteca* (antes botões da barra de ferramentas), barra de ações
+  no topo do conteúdo e rodapé de 28 px com a versão.
+- **Iniciar / retomar** virou a ação primária flutuante, no canto inferior
+  direito, com o brilho do acento.
+- **Progresso:** o texto saiu de dentro do trilho (escuro sobre o acento não se
+  lia); rótulo em cima e trilho fino em pílula embaixo.
+- Textos sem "você" nem "nós", como pede o sistema.
+- **Os executáveis da release levam a versão no nome**
+  (`PenDriveMaker-<versão>-windows-x86_64.exe` e `...-linux-x86_64`).
+
 ## [2.5.0] - 2026-11-10
 
 ### Alterado
@@ -440,6 +462,7 @@ Primeira versão.
 - Interface PySide6 com contadores, barras de progresso, log colorido, árvore
   da estrutura de pastas criada e controles de pausar, retomar e parar.
 
+[2.6.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v2.6.0
 [2.5.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v2.5.0
 [2.4.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v2.4.0
 [2.3.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v2.3.0

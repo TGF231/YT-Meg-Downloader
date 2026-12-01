@@ -11,9 +11,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 try:
-    from PySide6.QtWidgets import QApplication
+    from PySide6.QtWidgets import QApplication, QLabel
 except ImportError:  # pragma: no cover - ambiente sem Qt
     QApplication = None
+    QLabel = None
 
 SEM_QT = QApplication is None
 
@@ -43,15 +44,91 @@ class TabelaDeAcoesTest(unittest.TestCase):
             )
 
     def test_every_action_lands_in_a_declared_place(self):
-        from pen_drive_maker.assinatura.acoes import BARRA, OCULTA
+        from pen_drive_maker.assinatura.acoes import ABAS, BARRA, FLUTUANTE, OCULTA
 
-        lugares = {BARRA, OCULTA} | {chave for chave, _ in self.MainWindow.MENUS}
+        lugares = {BARRA, OCULTA, ABAS, FLUTUANTE} | {chave for chave, _ in self.MainWindow.MENUS}
         for acao in self.MainWindow.ACOES:
             self.assertIn(acao.onde, lugares, f"{acao.atributo} em um lugar inexistente")
 
     def test_action_attributes_are_unique(self):
         atributos = [a.atributo for a in self.MainWindow.ACOES]
         self.assertEqual(len(atributos), len(set(atributos)))
+
+
+@unittest.skipIf(SEM_QT, "PySide6 não instalado")
+class MegUITest(unittest.TestCase):
+    """O tema segue os tokens do MegUI 2.0: nenhum valor escrito à mão."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = _app()
+
+    def test_palette_comes_from_the_generated_tokens(self):
+        from pen_drive_maker.assinatura import tema
+
+        self.assertEqual(tema.CLARO.accent, "#7D0E0E")
+        self.assertEqual(tema.ESCURO.accent, "#7D0E0E", "o acento é fixo nos dois temas")
+        self.assertEqual(tema.ESCURO.accent_linha, "#DC4A42")
+        self.assertEqual(tema.CLARO.bg, "#F8F8F8")
+
+    def test_stylesheet_has_no_literal_colors_outside_the_palette(self):
+        import re
+
+        from pen_drive_maker.assinatura import tema
+
+        try:
+            for escuro in (False, True):
+                tema.definir_escuro(escuro)
+                paleta = tema.atual()
+                validas = {v.upper() for v in vars(paleta).values()
+                           if isinstance(v, str) and v.startswith("#")}
+                validas.add("#FFFFFF")  # texto sobre perigo no hover, do próprio sistema
+                achadas = set(re.findall(r"#[0-9A-Fa-f]{6}\b", tema.folha_estilo()))
+                self.assertLessEqual({c.upper() for c in achadas}, validas, paleta.nome)
+        finally:
+            tema.definir_escuro(False)
+
+    def test_pills_use_half_the_control_height_because_qt_ignores_999px(self):
+        from pen_drive_maker.assinatura import tema
+
+        folha = tema.folha_estilo()
+        self.assertNotIn("999px", folha)
+        self.assertIn("border-radius: %dpx" % (tema.medidas()["controle"] // 2), folha)
+        tema.definir_densidade("compacta")
+        try:
+            self.assertEqual(tema.medidas()["pilula"], 14)
+        finally:
+            tema.definir_densidade("normal")
+
+    def test_embedded_fonts_load_offline(self):
+        from pen_drive_maker.assinatura import aplicacao
+
+        familias = aplicacao.carregar_fontes()
+        self.assertIn("Inter", familias)
+        self.assertIn("JetBrains Mono", familias)
+
+    def test_font_files_ship_with_their_license(self):
+        from pen_drive_maker.assinatura import aplicacao
+
+        nomes = set(os.listdir(aplicacao.PASTA_FONTES))
+        self.assertTrue({"Inter-Variable-latin.woff2", "JetBrainsMono-Variable-latin.woff2",
+                         "Inter-OFL.txt", "JetBrainsMono-OFL.txt"} <= nomes)
+
+    def test_glow_comes_from_the_token(self):
+        from pen_drive_maker.assinatura import tema
+
+        self.assertEqual(tema.brilho(), (125, 14, 14, 140))
+
+    def test_progress_bar_puts_the_text_outside_the_track(self):
+        from pen_drive_maker.assinatura.componentes import BarraProgresso
+
+        barra = BarraProgresso("Playlist: %v/%m  (%p%)")
+        barra.setMaximum(10)
+        barra.setValue(4)
+        self.assertEqual(barra.text(), "Playlist: 4/10  (40%)")
+        self.assertEqual((barra.value(), barra.maximum()), (4, 10))
+        barra.setMaximum(0)
+        self.assertEqual(barra.text(), "Playlist: 0/0  (0%)", "sem divisão por zero")
 
 
 @unittest.skipIf(SEM_QT, "PySide6 não instalado")
@@ -578,6 +655,44 @@ class JanelaTest(unittest.TestCase):
         self.assertEqual(self.w.barra_faixa.value(), 62)
         self.assertIn("2 baixando", self.w.barra_faixa.text())
         self.assertIn("1 convertendo", self.w.barra_faixa.text())
+
+    def test_window_follows_the_megui_skeleton(self):
+        from pen_drive_maker.assinatura.barra_titulo import BarraTitulo
+
+        self.assertEqual(BarraTitulo.ALTURA, 44)
+        self.assertEqual(self.w.faixa_abas.height(), 44)
+        self.assertEqual(self.w.statusBar().maximumHeight(), 28)
+        # ordem: abas -> ações -> conteúdo
+        corpo = self.w.centralWidget().layout()
+        self.assertIs(corpo.itemAt(0).widget(), self.w.faixa_abas)
+        self.assertIs(corpo.itemAt(1).widget(), self.w.toolbar)
+
+    def test_pages_are_tabs_not_toolbar_buttons(self):
+        from PySide6.QtWidgets import QToolButton
+
+        botoes = self.w.faixa_abas.findChildren(QToolButton)
+        self.assertEqual([b.text() for b in botoes], ["Baixar", "Biblioteca"])
+        self.assertTrue(all(b.isCheckable() for b in botoes))
+
+    def test_primary_action_floats_and_mirrors_the_action(self):
+        botao = self.w.botao_primario
+        self.assertEqual(botao.objectName(), "acaoPrimaria")
+        self.assertIs(botao.parentWidget(), self.w.area)
+        self.assertIsNotNone(botao.graphicsEffect(), "o brilho é do acento")
+        self.w._definir_rodando(True)
+        self.assertFalse(botao.isEnabled(), "espelha a ação: parada ou rodando")
+        self.w._definir_rodando(False)
+        self.assertTrue(botao.isEnabled())
+        self.assertEqual(botao.text(), "Iniciar / retomar")
+        # só ela leva o acento cheio: nenhuma outra ação é flutuante
+        self.assertEqual([a.atributo for a in self.w.ACOES if a.onde == "flutuante"],
+                         ["act_iniciar"])
+
+    def test_footer_shows_the_version(self):
+        from pen_drive_maker import __version__
+
+        rotulos = [r.text() for r in self.w.statusBar().findChildren(QLabel)]
+        self.assertIn("v%s" % __version__, rotulos)
 
     def test_options_open_when_preferences_come_back_as_text(self):
         """O QSettings do Windows devolve "true"/"false" como texto."""

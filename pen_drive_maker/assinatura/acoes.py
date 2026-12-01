@@ -18,7 +18,9 @@ from dataclasses import dataclass
 SEMPRE = "sempre"          # independe do estado do aplicativo
 
 # onde ela aparece
-BARRA = "barra"            # barra de ferramentas, fora do menu
+BARRA = "barra"            # barra de ações, no topo do conteúdo, fora do menu
+ABAS = "abas"              # faixa de abas: contextos paralelos (use `alternavel`)
+FLUTUANTE = "flutuante"    # a ação primária: pílula flutuando sobre o conteúdo
 OCULTA = ""                # só atalho de teclado ou chamada interna
 
 

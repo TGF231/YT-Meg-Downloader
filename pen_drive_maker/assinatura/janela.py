@@ -18,18 +18,41 @@ A subclasse declara `APP_NOME`, `ACOES`, `MENUS` e implementa
 
 import os
 
-from PySide6.QtCore import QEvent, Qt
-from PySide6.QtGui import QAction, QIcon, QKeySequence
+from PySide6.QtCore import QEvent, QObject, Qt
+from PySide6.QtGui import QAction, QColor, QIcon, QKeySequence
 from PySide6.QtWidgets import (
-    QApplication, QMainWindow, QMenu, QStackedWidget, QStatusBar, QToolBar,
-    QToolButton, QWidget,
+    QApplication, QGraphicsDropShadowEffect, QHBoxLayout, QLabel, QMainWindow,
+    QMenu, QPushButton, QSizePolicy, QStackedWidget, QStatusBar, QToolBar,
+    QToolButton, QVBoxLayout, QWidget,
 )
 
 from . import acoes as tabela_acoes
 from . import janela_nativa
 from . import tema
 from .barra_titulo import BarraTitulo
-from .comum import ajustes, como_bool
+from .comum import ajustes, como_bool, definir_papel
+from .tema_tokens import ESPACO, LAYOUT
+
+
+class _Posicionador(QObject):
+    """Mantém a ação primária no canto inferior direito da área de conteúdo."""
+
+    def __init__(self, area, botao):
+        super().__init__(area)
+        self._area = area
+        self._botao = botao
+
+    def posicionar(self):
+        margem = LAYOUT["acaoFlutuante"]["margem"]
+        self._botao.adjustSize()
+        self._botao.move(self._area.width() - self._botao.width() - margem,
+                         self._area.height() - self._botao.height() - margem)
+        self._botao.raise_()
+
+    def eventFilter(self, objeto, evento):
+        if evento.type() in (QEvent.Type.Resize, QEvent.Type.Show):
+            self.posicionar()
+        return False
 
 
 class JanelaBase(QMainWindow):
@@ -52,11 +75,16 @@ class JanelaBase(QMainWindow):
         self.resize(*self.TAMANHO_MINIMO)
 
         self._montar_acoes()
-        self._montar_barra_ferramentas()
         self.setStatusBar(QStatusBar())
+        if self.APP_VERSAO:
+            versao = QLabel("v%s" % self.APP_VERSAO)
+            definir_papel(versao, "versao")
+            self.statusBar().addPermanentWidget(versao)
 
+        # Esqueleto: faixa de abas -> barra de ações -> conteúdo (a barra de
+        # título própria entra por último, como menu widget, acima de tudo).
         self.pilha = QStackedWidget()
-        self.setCentralWidget(self.pilha)
+        self._montar_estrutura()
         self.montar_conteudo()
 
         titulo = self.APP_NOME
@@ -131,18 +159,46 @@ class JanelaBase(QMainWindow):
             setattr(self, a.atributo, acao)
         self._sincronizar_rotulo_tema()
 
-    def _montar_barra_ferramentas(self):
-        """Barra na ordem da tabela, com os menus agrupados num só botão."""
-        barra = QToolBar("Principal")
-        barra.setMovable(False)
-        self.addToolBar(barra)
-        self.toolbar = barra
+    def _montar_estrutura(self):
+        """Faixa de abas, barra de ações e conteúdo, nessa ordem (MegUI).
+
+        - **abas** (`onde=ABAS`): contextos que existem em paralelo, em pílula;
+        - **ações** (`onde=BARRA`): no topo do conteúdo, no fundo da janela;
+        - **primária** (`onde=FLUTUANTE`): uma pílula com o acento, flutuando
+          sobre o conteúdo no canto inferior direito.
+        """
+        corpo = QWidget()
+        coluna = QVBoxLayout(corpo)
+        coluna.setContentsMargins(0, 0, 0, 0)
+        coluna.setSpacing(0)
 
         self._menus = {}
         menu_raiz = QMenu(self)
         for chave, titulo in self.MENUS:
             self._menus[chave] = menu_raiz.addMenu(titulo)
 
+        abas = [a for a in self.ACOES if a.onde == tabela_acoes.ABAS]
+        self.faixa_abas = None
+        if abas:
+            faixa = QWidget()
+            faixa.setObjectName("faixaAbas")
+            faixa.setFixedHeight(LAYOUT["faixaAbas"])
+            linha = QHBoxLayout(faixa)
+            linha.setContentsMargins(ESPACO["4"], ESPACO["1"], ESPACO["4"], ESPACO["3"])
+            linha.setSpacing(ESPACO["1"])
+            for a in abas:
+                botao = QToolButton()
+                botao.setDefaultAction(getattr(self, a.atributo))
+                botao.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
+                linha.addWidget(botao)
+            linha.addStretch(1)
+            coluna.addWidget(faixa)
+            self.faixa_abas = faixa
+
+        barra = QToolBar("Ações")
+        barra.setMovable(False)
+        barra.setFloatable(False)
+        self.toolbar = barra
         for a in self.ACOES:
             acao = getattr(self, a.atributo)
             if a.onde == tabela_acoes.BARRA:
@@ -155,6 +211,11 @@ class JanelaBase(QMainWindow):
                     sub.addSeparator()
                 sub.addAction(acao)
 
+        # o que é do programa (menus e tema) vai para a direita da barra
+        espaco = QWidget()
+        espaco.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        espaco.setStyleSheet("background: transparent;")
+        barra.addWidget(espaco)
         if self._menus:
             botao = QToolButton(self)
             # sem "▾" no texto: o Qt já desenha o indicador do menu, e o
@@ -163,12 +224,56 @@ class JanelaBase(QMainWindow):
             botao.setMenu(menu_raiz)
             botao.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
             botao.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
-            barra.addSeparator()
             barra.addWidget(botao)
             self._botao_menus = botao
-
-        barra.addSeparator()
         barra.addAction(self.act_tema)
+        coluna.addWidget(barra)
+
+        # o conteúdo; a primária flutua sobre ele e reserva espaço no fim
+        self.area = QWidget()
+        self.area.setObjectName("areaConteudo")
+        area = QVBoxLayout(self.area)
+        area.setContentsMargins(0, 0, 0, 0)
+        area.addWidget(self.pilha)
+        coluna.addWidget(self.area, 1)
+        self.setCentralWidget(corpo)
+
+        self._montar_acao_flutuante(area)
+
+    def _montar_acao_flutuante(self, layout_area):
+        self.botao_primario = None
+        flutuantes = [a for a in self.ACOES if a.onde == tabela_acoes.FLUTUANTE]
+        if not flutuantes:
+            return
+        acao = getattr(self, flutuantes[0].atributo)
+        botao = QPushButton(acao.text(), self.area)
+        botao.setObjectName("acaoPrimaria")
+        botao.setCursor(Qt.CursorShape.PointingHandCursor)
+        efeito = QGraphicsDropShadowEffect(botao)
+        r, g, b, alfa = tema.brilho()
+        efeito.setColor(QColor(r, g, b, alfa))
+        efeito.setBlurRadius(34)
+        efeito.setOffset(0, 10)
+        botao.setGraphicsEffect(efeito)
+        botao.clicked.connect(acao.trigger)
+        acao.changed.connect(self._sincronizar_acao_flutuante)
+        self.botao_primario = botao
+        self._acao_flutuante = acao
+        # reserva no fim do conteúdo: a primária nunca cobre a última linha
+        reserva = LAYOUT["acaoFlutuante"]["reservaFim"]
+        layout_area.setContentsMargins(0, 0, 0, reserva)
+        self._posicionador = _Posicionador(self.area, botao)
+        self.area.installEventFilter(self._posicionador)
+        self._sincronizar_acao_flutuante()
+
+    def _sincronizar_acao_flutuante(self):
+        if self.botao_primario is None:
+            return
+        acao = self._acao_flutuante
+        self.botao_primario.setText(acao.text().replace("&", ""))
+        self.botao_primario.setEnabled(acao.isEnabled())
+        self.botao_primario.setVisible(acao.isVisible() or acao.isEnabled())
+        self._posicionador.posicionar()
 
     def atualizar_acoes(self):
         """Liga e desliga cada ação conforme `estados()`. Chame ao mudar."""

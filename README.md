@@ -87,9 +87,13 @@ segundos enquanto ele se descompacta.
 
 ```bash
 # Linux
-chmod +x PenDriveMaker-linux-x86_64
-./PenDriveMaker-linux-x86_64
+chmod +x PenDriveMaker-2.6.0-linux-x86_64
+./PenDriveMaker-2.6.0-linux-x86_64
 ```
+
+Os arquivos da release levam a versão no nome
+(`PenDriveMaker-<versão>-windows-x86_64.exe` e `PenDriveMaker-<versão>-linux-x86_64`),
+para você saber qual está usando e não misturar downloads antigos e novos.
 
 **2. Pacote Python** — instala o comando `pen-drive-maker`:
 
@@ -169,6 +173,28 @@ Se *gravar no destino* for o maior número, o gargalo é o pen drive; se for
 reconversão, ou mais conversões simultâneas). A capa é reduzida para um JPEG
 quadrado de 500 px (antes: PNG 1280×720, ~0,4 a 2 MB por música), que é também o
 que os aparelhos de carro exibem bem.
+
+### Interface (MegUI 2.0)
+
+A interface segue o sistema de design **MegUI 2.0**, a mesma linguagem da
+página inicial megstation.com e do MeUsMe:
+
+- **Acento vermelho-escuro `#7D0E0E`**, fixo nos dois temas, só na ação
+  primária (**Iniciar / retomar**), que flutua sobre o conteúdo no canto
+  inferior direito, com o brilho do acento.
+- **Pílula** em botão, aba e interruptor; **cartão de 12 px** nas seções e nas
+  tabelas; **campo de 8 px**, em preenchimento, sem contorno em repouso.
+- **Páginas são abas** (*Baixar* e *Biblioteca*), na faixa de 44 px abaixo da
+  barra de título; as ações ficam no topo do conteúdo; o rodapé de 28 px só
+  informa (estado e versão), nunca recebe ação.
+- **Inter** na interface e **JetBrains Mono** nos números e caminhos, as duas
+  embarcadas (licença OFL) e carregadas sem depender do sistema.
+- Tema claro e escuro com neutros do Atlassian; tudo sai dos tokens do sistema
+  (`assinatura/tema_tokens.py` é gerado — não se edita à mão).
+
+O Qt não tem sombra em QSS nem aceita `border-radius` de pílula: a pílula usa a
+metade da altura do controle e as sombras de elevação ficam de fora (o contorno
+de 1 px separa o cartão do fundo). O brilho da ação primária é o único efeito.
 
 ### Cookies
 
@@ -533,7 +559,7 @@ Metadados e capa são embutidos quando o formato de destino suporta.
 | `pen_drive_maker/library.py` | Biblioteca: reconhecer, conferir, mover, exportar, copiar |
 | `pen_drive_maker/identify.py` | Reconhecer arquivos soltos por nome/tags e vincular a uma URL |
 | `pen_drive_maker/biblioteca_ui.py` | Página da biblioteca e tarefas em segundo plano |
-| `pen_drive_maker/assinatura/` | Assinatura visual (tema, janela, ações) |
+| `pen_drive_maker/assinatura/` | Interface MegUI 2.0: tema (tokens gerados), janela, ações, fontes embarcadas |
 | `pen_drive_maker/tools.py` | Localização do ffmpeg e do runtime JavaScript |
 | `pen_drive_maker/downloader.py` | Motor: extração, ritmo, bloqueios, download |
 | `pen_drive_maker/gui.py` | Interface PySide6 |

@@ -81,11 +81,16 @@ separados pelo yt-dlp:
             scripts de build em https://github.com/BtbN/FFmpeg-Builds
   deno    - https://github.com/denoland/deno  (licenca MIT)
 
+Embute tambem duas fontes, carregadas pela interface (licenca SIL OFL 1.1,
+texto ao final): Inter e JetBrains Mono.
+
 O PenDriveMaker em si e distribuido sob a licenca MIT; veja LICENSE no
 repositorio https://github.com/TGF231/Pen-Drive-Maker
 
 A seguir, o texto de licenca que acompanha cada build.
 """
+
+FONTES_DIR = Path(__file__).resolve().parents[1] / "pen_drive_maker" / "assinatura" / "fonts"
 
 
 def collect_license(archive: bytes, url: str) -> str:
@@ -139,7 +144,12 @@ def main() -> int:
         + "\n\n===== ffmpeg =====\n"
         + collect_license(ffmpeg_archive, FFMPEG_URLS[platform])
         + "\n\n===== deno =====\n"
-        + collect_license(deno_archive, DENO_URLS[platform]),
+        + collect_license(deno_archive, DENO_URLS[platform])
+        + "".join(
+            f"\n\n===== fonte {arquivo.stem.replace('-OFL', '')} =====\n"
+            + arquivo.read_text(encoding="utf-8")
+            for arquivo in sorted(FONTES_DIR.glob("*-OFL.txt"))
+        ),
         encoding="utf-8",
     )
     print(f"  -> {licenses}", flush=True)

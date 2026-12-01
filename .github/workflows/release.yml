@@ -115,6 +115,13 @@ jobs:
             tag="$GITHUB_REF_NAME"
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Põe a versão no nome dos executáveis
+        run: |
+          set -eux
+          versao="${{ steps.version.outputs.tag }}"
+          versao="${versao#v}"
+          mv artifacts/PenDriveMaker-linux-x86_64 "artifacts/PenDriveMaker-${versao}-linux-x86_64"
+          mv artifacts/PenDriveMaker-windows-x86_64.exe "artifacts/PenDriveMaker-${versao}-windows-x86_64.exe"
       - name: Monta as notas a partir do CHANGELOG
         id: notes
         run: |

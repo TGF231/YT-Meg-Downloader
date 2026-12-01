@@ -5,13 +5,33 @@ Separado da janela porque tudo aqui é por processo, não por janela, e porque
 um autoteste precisa montar o QApplication sem abrir tela nenhuma.
 """
 
+import glob
 import os
 
 from PySide6.QtCore import QLibraryInfo, QLocale, QTranslator
-from PySide6.QtGui import QFont
+from PySide6.QtGui import QFont, QFontDatabase
 from PySide6.QtWidgets import QApplication
 
 from . import tema
+from .tema_tokens import ESCALA_TIPO
+
+PASTA_FONTES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
+
+
+def carregar_fontes():
+    """Registra Inter e JetBrains Mono, embarcadas (OFL), sem depender do sistema.
+
+    Funcionam offline e iguais em qualquer máquina. As duas são fontes
+    variáveis em woff2 (só latim): o Qt resolve 400, 600 e 700 pelos estilos
+    nomeados. Devolve as famílias carregadas; se faltar o arquivo, o tema cai
+    para a fonte do sistema em silêncio — enfeite não impede de abrir.
+    """
+    familias = []
+    for caminho in sorted(glob.glob(os.path.join(PASTA_FONTES, "*.woff2"))):
+        indice = QFontDatabase.addApplicationFont(caminho)
+        if indice >= 0:
+            familias.extend(QFontDatabase.applicationFontFamilies(indice))
+    return familias
 
 
 def instalar_traducao(app, pastas_extras=()):
@@ -44,16 +64,16 @@ def instalar_traducao(app, pastas_extras=()):
     return carregados
 
 
-def preparar(app, nome_app, traducoes=(), fonte_menor=True):
-    """Idioma, nome, fonte e folha de estilo inicial. Devolve o app."""
+def preparar(app, nome_app, traducoes=()):
+    """Idioma, nome, fontes e folha de estilo inicial. Devolve o app."""
     app.setApplicationName(nome_app)
     app.setOrganizationName(nome_app)
     instalar_traducao(app, traducoes)
-    if fonte_menor:
-        # um ponto a menos deixa listas e tabelas mais densas
-        f = QFont()
-        f.setPointSize(max(8, f.pointSize() - 1))
-        app.setFont(f)
+    carregar_fontes()
+    # Inter no corpo do tema (14 px = 10,5 pt); a folha de estilo cuida do resto
+    fonte = QFont("Inter")
+    fonte.setPointSizeF(float(ESCALA_TIPO["corpo"]["pt"].rstrip("pt")))
+    app.setFont(fonte)
     app.setStyleSheet(tema.folha_estilo())
     return app
 
