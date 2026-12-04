@@ -251,7 +251,7 @@ def describe_missing_js_runtime() -> str:
         lines += [
             "  winget install DenoLand.Deno",
             "  ou baixe o deno.exe em https://github.com/denoland/deno/releases e "
-            "coloque na MESMA PASTA do PenDriveMaker.exe.",
+            "coloque na MESMA PASTA do YT-Meg-Downloader.exe.",
             "  (o Node.js também serve: winget install OpenJS.NodeJS)",
         ]
     elif sys.platform == "darwin":
@@ -284,7 +284,7 @@ def describe_missing_ffmpeg(configured: str = "") -> str:
             lines.append("  winget install Gyan.FFmpeg")
             lines.append(
                 "  ou baixe em https://www.gyan.dev/ffmpeg/builds/ e coloque o "
-                "ffmpeg.exe na mesma pasta do PenDriveMaker.exe."
+                "ffmpeg.exe na mesma pasta do YT-Meg-Downloader.exe."
             )
         elif sys.platform == "darwin":
             lines.append("  brew install ffmpeg")

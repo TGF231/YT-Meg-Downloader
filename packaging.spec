@@ -88,7 +88,7 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name="PenDriveMaker",
+    name="YT-Meg-Downloader",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

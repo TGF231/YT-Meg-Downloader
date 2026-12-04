@@ -524,7 +524,7 @@ def import_data(store: QueueStore, dados: dict) -> tuple:
     outra. O que já estava nesta biblioteca não é tocado.
     """
     if not isinstance(dados, dict) or dados.get("formato") != EXPORT_FORMAT:
-        raise ImportError_("O arquivo não é uma biblioteca do Pen Drive Maker.")
+        raise ImportError_("O arquivo não é uma biblioteca do YT Meg Downloader.")
 
     ids_playlist = {}
     for playlist in dados.get("playlists") or []:

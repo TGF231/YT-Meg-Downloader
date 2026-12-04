@@ -3,6 +3,24 @@
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o
 versionamento segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.7.0] - 2026-12-04
+
+### Alterado
+
+- **O programa agora se chama YT Meg Downloader.** O nome aparece na janela, na
+  barra de título, nas mensagens e no README.
+- **O executável também:** os arquivos da release passam a ser
+  `YT-Meg-Downloader-<versão>-windows-x86_64.exe` e
+  `YT-Meg-Downloader-<versão>-linux-x86_64` (o `.exe` aberto se chama
+  `YT-Meg-Downloader.exe`).
+- As preferências guardadas pelo nome antigo (tema, pasta, opções) são herdadas na
+  primeira abertura, sem sobrescrever nada.
+- Links do README, do CHANGELOG e do pacote apontam para o repositório novo,
+  `TGF231/YT-Meg-Downloader`.
+- Continuam com o nome antigo, para não quebrar nada que já existe: a pasta
+  `.pen-drive-maker` dentro da biblioteca (o catálogo), o formato dos arquivos
+  de exportação e o nome do pacote Python (`pen-drive-maker`, `pen_drive_maker`).
+
 ## [2.6.0] - 2026-12-01
 
 ### Alterado
@@ -472,25 +490,26 @@ Primeira versão.
 - Interface PySide6 com contadores, barras de progresso, log colorido, árvore
   da estrutura de pastas criada e controles de pausar, retomar e parar.
 
-[2.6.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v2.6.0
-[2.5.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v2.5.0
-[2.4.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v2.4.0
-[2.3.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v2.3.0
-[2.2.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v2.2.0
-[2.1.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v2.1.0
-[2.0.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v2.0.0
-[1.6.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v1.6.0
-[1.5.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v1.5.0
-[1.4.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v1.4.0
-[2.0.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v2.0.0
-[1.6.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v1.6.0
-[1.5.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v1.5.0
-[1.4.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v1.4.0
-[1.3.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v1.3.0
-[1.2.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v1.2.0
-[1.1.1]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v1.1.1
-[1.1.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v1.1.0
-[1.0.3]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v1.0.3
-[1.0.2]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v1.0.2
-[1.0.1]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v1.0.1
-[1.0.0]: https://github.com/TGF231/Pen-Drive-Maker/releases/tag/v1.0.0
+[2.7.0]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v2.7.0
+[2.6.0]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v2.6.0
+[2.5.0]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v2.5.0
+[2.4.0]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v2.4.0
+[2.3.0]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v2.3.0
+[2.2.0]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v2.2.0
+[2.1.0]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v2.1.0
+[2.0.0]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v2.0.0
+[1.6.0]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v1.6.0
+[1.5.0]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v1.5.0
+[1.4.0]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v1.4.0
+[2.0.0]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v2.0.0
+[1.6.0]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v1.6.0
+[1.5.0]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v1.5.0
+[1.4.0]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v1.4.0
+[1.3.0]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v1.3.0
+[1.2.0]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v1.2.0
+[1.1.1]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v1.1.1
+[1.1.0]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v1.1.0
+[1.0.3]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v1.0.3
+[1.0.2]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v1.0.2
+[1.0.1]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v1.0.1
+[1.0.0]: https://github.com/TGF231/YT-Meg-Downloader/releases/tag/v1.0.0

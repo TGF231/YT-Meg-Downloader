@@ -34,7 +34,7 @@ EXE_SUFFIX = {"windows": ".exe", "linux": ""}
 
 def download(url: str) -> bytes:
     print(f"baixando {url}", flush=True)
-    request = urllib.request.Request(url, headers={"User-Agent": "pen-drive-maker-build"})
+    request = urllib.request.Request(url, headers={"User-Agent": "yt-meg-downloader-build"})
     with urllib.request.urlopen(request, timeout=600) as response:
         data = response.read()
     print(f"  {len(data) / 1e6:.1f} MB", flush=True)
@@ -70,7 +70,7 @@ def extract_member(archive: bytes, url: str, wanted: str, destination: Path) -> 
     print(f"  -> {destination} ({destination.stat().st_size / 1e6:.1f} MB)", flush=True)
 
 
-LICENSE_HEADER = """Licencas das ferramentas embutidas no PenDriveMaker
+LICENSE_HEADER = """Licencas das ferramentas embutidas no YT Meg Downloader
 =======================================================
 
 Este executavel embute dois programas de terceiros, executados como processos
@@ -84,8 +84,8 @@ separados pelo yt-dlp:
 Embute tambem duas fontes, carregadas pela interface (licenca SIL OFL 1.1,
 texto ao final): Inter e JetBrains Mono.
 
-O PenDriveMaker em si e distribuido sob a licenca MIT; veja LICENSE no
-repositorio https://github.com/TGF231/Pen-Drive-Maker
+O YT Meg Downloader em si e distribuido sob a licenca MIT; veja LICENSE no
+repositorio https://github.com/TGF231/YT-Meg-Downloader
 
 A seguir, o texto de licenca que acompanha cada build.
 """

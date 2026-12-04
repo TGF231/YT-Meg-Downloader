@@ -64,13 +64,13 @@ jobs:
           - os: ubuntu-22.04
             label: linux-x86_64
             tools: linux
-            artifact: PenDriveMaker
-            output: PenDriveMaker-linux-x86_64
+            artifact: YT-Meg-Downloader
+            output: YT-Meg-Downloader-linux-x86_64
           - os: windows-latest
             label: windows-x86_64
             tools: windows
-            artifact: PenDriveMaker.exe
-            output: PenDriveMaker-windows-x86_64.exe
+            artifact: YT-Meg-Downloader.exe
+            output: YT-Meg-Downloader-windows-x86_64.exe
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -120,8 +120,8 @@ jobs:
           set -eux
           versao="${{ steps.version.outputs.tag }}"
           versao="${versao#v}"
-          mv artifacts/PenDriveMaker-linux-x86_64 "artifacts/PenDriveMaker-${versao}-linux-x86_64"
-          mv artifacts/PenDriveMaker-windows-x86_64.exe "artifacts/PenDriveMaker-${versao}-windows-x86_64.exe"
+          mv artifacts/YT-Meg-Downloader-linux-x86_64 "artifacts/YT-Meg-Downloader-${versao}-linux-x86_64"
+          mv artifacts/YT-Meg-Downloader-windows-x86_64.exe "artifacts/YT-Meg-Downloader-${versao}-windows-x86_64.exe"
       - name: Monta as notas a partir do CHANGELOG
         id: notes
         run: |

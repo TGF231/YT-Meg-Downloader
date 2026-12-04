@@ -262,7 +262,7 @@ class JsRuntimeTest(unittest.TestCase):
         original_frozen = getattr(sys, "frozen", None)
         original_executable = sys.executable
         sys.frozen = True
-        sys.executable = str(folder / "PenDriveMaker")
+        sys.executable = str(folder / "YT-Meg-Downloader")
         try:
             self.assertEqual(find_js_runtime(), str(fake))
         finally:

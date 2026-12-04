@@ -37,9 +37,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/TGF231/Pen-Drive-Maker"
-Source = "https://github.com/TGF231/Pen-Drive-Maker"
-Issues = "https://github.com/TGF231/Pen-Drive-Maker/issues"
+Homepage = "https://github.com/TGF231/YT-Meg-Downloader"
+Source = "https://github.com/TGF231/YT-Meg-Downloader"
+Issues = "https://github.com/TGF231/YT-Meg-Downloader/issues"
 
 # Entrada gráfica: no Windows o setuptools gera um .exe sem janela de console.
 [project.gui-scripts]

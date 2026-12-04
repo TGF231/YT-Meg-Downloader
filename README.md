@@ -1,4 +1,4 @@
-# Pen Drive Maker
+# YT Meg Downloader
 
 Ferramenta gráfica (PySide6) para baixar playlists grandes do YouTube Music
 usando a **API Python do `yt-dlp`**, sem disparar o bloqueio do servidor que
@@ -80,19 +80,19 @@ estão convertendo; a barra **Playlist** mostra `feitas/total`.
 Três caminhos, do mais simples ao mais flexível.
 
 **1. Executável standalone** — baixe o arquivo da sua plataforma na
-[página de releases](https://github.com/TGF231/Pen-Drive-Maker/releases) e
+[página de releases](https://github.com/TGF231/YT-Meg-Downloader/releases) e
 execute. **Não precisa de nada instalado**: o `ffmpeg` e o `deno` vêm dentro
 dele. Por isso o arquivo tem ~180 MB, e a primeira abertura leva alguns
 segundos enquanto ele se descompacta.
 
 ```bash
 # Linux
-chmod +x PenDriveMaker-2.6.0-linux-x86_64
-./PenDriveMaker-2.6.0-linux-x86_64
+chmod +x YT-Meg-Downloader-2.7.0-linux-x86_64
+./YT-Meg-Downloader-2.7.0-linux-x86_64
 ```
 
 Os arquivos da release levam a versão no nome
-(`PenDriveMaker-<versão>-windows-x86_64.exe` e `PenDriveMaker-<versão>-linux-x86_64`),
+(`YT-Meg-Downloader-<versão>-windows-x86_64.exe` e `YT-Meg-Downloader-<versão>-linux-x86_64`),
 para você saber qual está usando e não misturar downloads antigos e novos.
 
 **2. Pacote Python** — instala o comando `pen-drive-maker`:
@@ -129,7 +129,7 @@ brew install deno                       # macOS
 
 O `node`, o `bun` e o `qjs` também servem. No Windows há uma alternativa sem
 instalar nada: baixe o `deno.exe` e coloque **na mesma pasta do
-`PenDriveMaker.exe`** — o `yt-dlp` procura ali quando o programa está
+`YT-Meg-Downloader.exe`** — o `yt-dlp` procura ali quando o programa está
 empacotado.
 
 **2. ffmpeg — necessário para converter.** Sem ele o áudio é salvo no formato
@@ -223,7 +223,7 @@ winget, chocolatey e scoop. Se mesmo assim não achar:
 1. Clique em **Testar**, ao lado do campo **ffmpeg**, para ver o que a busca
    encontra.
 2. Use **Procurar...** e aponte para o `ffmpeg.exe`. O caminho fica salvo.
-3. Ou coloque o `ffmpeg.exe` na mesma pasta do `PenDriveMaker.exe`.
+3. Ou coloque o `ffmpeg.exe` na mesma pasta do `YT-Meg-Downloader.exe`.
 
 Vale lembrar que uma alteração no `PATH` só vale para programas abertos depois
 dela — se você acabou de instalar, feche e abra o programa.
@@ -597,7 +597,7 @@ separados pelo `yt-dlp`:
 O texto completo das licenças vai no arquivo `THIRD-PARTY-LICENSES.txt`,
 publicado em cada release e embutido no executável. O código-fonte do ffmpeg
 está em <https://ffmpeg.org/download.html> e os scripts de build no
-repositório do BtbN. O Pen Drive Maker em si é MIT.
+repositório do BtbN. O YT Meg Downloader em si é MIT.
 
 ```bash
 python -m unittest discover -s tests -v
@@ -629,5 +629,5 @@ Para gerar os artefatos localmente:
 
 ```bash
 python -m build                          # dist/*.whl e dist/*.tar.gz
-pyinstaller --noconfirm packaging.spec   # dist/PenDriveMaker
+pyinstaller --noconfirm packaging.spec   # dist/YT-Meg-Downloader
 ```

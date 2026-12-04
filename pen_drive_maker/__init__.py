@@ -1,5 +1,5 @@
-"""Pen Drive Maker — baixa playlists do YouTube Music sem disparar bloqueios."""
+"""YT Meg Downloader — baixa playlists do YouTube Music sem disparar bloqueios."""
 
-__version__ = "2.6.0"
+__version__ = "2.7.0"
 
 __all__ = ["__version__"]

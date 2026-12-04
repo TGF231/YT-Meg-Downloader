@@ -30,7 +30,7 @@ from typing import Callable, Dict, Optional
 from .organizer import strip_accents
 
 ITUNES_SEARCH = "https://itunes.apple.com/search"
-USER_AGENT = "pen-drive-maker (+https://github.com/TGF231/Pen-Drive-Maker)"
+USER_AGENT = "yt-meg-downloader (+https://github.com/TGF231/YT-Meg-Downloader)"
 
 # Lixo que vem no título de vídeo e atrapalha a busca.
 _TITLE_NOISE = re.compile(

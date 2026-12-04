@@ -36,7 +36,7 @@ from . import __version__
 from .assinatura import tema
 from .assinatura.acoes import ABAS, BARRA, FLUTUANTE, OCULTA, Acao
 from .assinatura.componentes import BarraProgresso
-from .assinatura.comum import ajustes, como_bool, definir_papel
+from .assinatura.comum import ajustes, como_bool, definir_papel, herdar_ajustes
 from .assinatura.janela import JanelaBase
 from .assinatura.tema_tokens import ESPACO
 from .biblioteca_ui import PaginaBiblioteca, TarefaThread
@@ -65,7 +65,8 @@ from .tools import (
     find_js_runtime,
 )
 
-APP_NOME = "Pen Drive Maker"
+APP_NOME = "YT Meg Downloader"
+NOME_ANTIGO = "Pen Drive Maker"   # até a 2.6.0; as preferências são herdadas
 
 # Papéis de log, resolvidos em cores do tema a cada repintura.
 NIVEIS_LOG = {
@@ -738,6 +739,9 @@ class MainWindow(JanelaBase):
 
     def _carregar_preferencias(self) -> None:
         prefs = self._preferencias_app()
+        if not self.PASTA_DADOS:
+            # o programa se chamava "Pen Drive Maker": herda o que estava guardado
+            herdar_ajustes(ajustes(NOME_ANTIGO), prefs)
         dados = {k: prefs.value(k) for k in AppConfig().to_dict() if prefs.contains(k)}
         self.cfg = AppConfig.from_dict(dados)
         self.url_edit.setText(str(self.cfg.playlist_url))
@@ -1140,7 +1144,7 @@ class MainWindow(JanelaBase):
         )
 
     def _pedir_arquivo(self, salvar: bool) -> str:
-        filtro = "Biblioteca do Pen Drive Maker (*.json);;Todos (*)"
+        filtro = "Biblioteca do YT Meg Downloader (*.json);;Todos (*)"
         if salvar:
             sugestao = str(self._raiz() / "biblioteca.pdmlib.json")
             caminho, _ = QFileDialog.getSaveFileName(self, "Exportar biblioteca", sugestao, filtro)
@@ -1726,8 +1730,8 @@ def main() -> int:
     from .assinatura import aplicacao, icones, janela_nativa
 
     app = aplicacao.criar(APP_NOME, sys.argv)
-    janela_nativa.definir_escotilha("PENDRIVEMAKER_BARRA_NATIVA")
-    icones.definir_prefixo("pendrivemaker_icones")
+    janela_nativa.definir_escotilha("YTMEGDOWNLOADER_BARRA_NATIVA")
+    icones.definir_prefixo("ytmegdownloader_icones")
     janela = MainWindow()
     janela.dimensionar_para_a_tela()
     janela.show()

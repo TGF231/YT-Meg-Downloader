@@ -125,7 +125,7 @@ class ProbeTest(unittest.TestCase):
         original_executable = sys.executable
         original_path = os.environ.get("PATH", "")
         sys.frozen = True
-        sys.executable = str(folder / "PenDriveMaker")
+        sys.executable = str(folder / "YT-Meg-Downloader")
         os.environ["PATH"] = ""
         try:
             self.assertIsNotNone(find_ffmpeg())

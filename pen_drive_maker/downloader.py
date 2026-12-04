@@ -834,7 +834,7 @@ class DownloadEngine:
         if self.cfg.staging_dir.strip():
             base = Path(self.cfg.staging_dir).expanduser()
         else:
-            base = Path(tempfile.gettempdir()) / "PenDriveMaker"
+            base = Path(tempfile.gettempdir()) / "YT-Meg-Downloader"
         raiz = base / "staging"
         try:
             raiz.mkdir(parents=True, exist_ok=True)

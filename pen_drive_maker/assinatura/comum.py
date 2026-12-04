@@ -50,3 +50,22 @@ def ajustes(nome_app, pasta_dados=None):
         return QSettings(os.path.join(pasta_dados, "preferencias.ini"),
                          QSettings.Format.IniFormat)
     return QSettings(nome_app, nome_app)
+
+
+def herdar_ajustes(antigas, novas):
+    """Copia as preferências de um app que mudou de nome, uma vez só.
+
+    O QSettings guarda por nome do aplicativo (no Windows, uma chave do
+    registro). Ao renomear o programa, o novo nome começaria sem nada: tema,
+    pasta e opções voltariam ao padrão. Aqui, se as novas estiverem vazias, as
+    antigas são copiadas; se já houver alguma coisa, nada é sobrescrito.
+    Devolve quantas chaves foram copiadas.
+    """
+    if novas.allKeys():
+        return 0
+    chaves = antigas.allKeys()
+    for chave in chaves:
+        novas.setValue(chave, antigas.value(chave))
+    if chaves:
+        novas.sync()
+    return len(chaves)

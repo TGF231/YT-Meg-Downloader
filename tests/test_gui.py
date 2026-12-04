@@ -22,7 +22,7 @@ SEM_QT = QApplication is None
 def _app():
     from pen_drive_maker.assinatura import aplicacao
 
-    return aplicacao.criar("Pen Drive Maker teste", [])
+    return aplicacao.criar("YT Meg Downloader teste", [])
 
 
 @unittest.skipIf(SEM_QT, "PySide6 não instalado")
@@ -53,6 +53,51 @@ class TabelaDeAcoesTest(unittest.TestCase):
     def test_action_attributes_are_unique(self):
         atributos = [a.atributo for a in self.MainWindow.ACOES]
         self.assertEqual(len(atributos), len(set(atributos)))
+
+
+@unittest.skipIf(SEM_QT, "PySide6 não instalado")
+class RenomearAppTest(unittest.TestCase):
+    """O programa mudou de nome: as preferências do nome antigo não podem se perder."""
+
+    def _ini(self, nome):
+        from PySide6.QtCore import QSettings
+
+        return QSettings(os.path.join(tempfile.mkdtemp(), nome), QSettings.Format.IniFormat)
+
+    def test_old_preferences_are_inherited_once(self):
+        from pen_drive_maker.assinatura.comum import herdar_ajustes
+
+        antigas, novas = self._ini("a.ini"), self._ini("n.ini")
+        antigas.setValue("output_dir", "/media/PENDRIVE")
+        antigas.setValue("tema_escuro", "true")
+        self.assertEqual(herdar_ajustes(antigas, novas), 2)
+        self.assertEqual(novas.value("output_dir"), "/media/PENDRIVE")
+        self.assertEqual(novas.value("tema_escuro"), "true")
+
+    def test_it_never_overwrites_what_the_new_name_already_has(self):
+        from pen_drive_maker.assinatura.comum import herdar_ajustes
+
+        antigas, novas = self._ini("a.ini"), self._ini("n.ini")
+        antigas.setValue("output_dir", "/antigo")
+        novas.setValue("output_dir", "/novo")
+        self.assertEqual(herdar_ajustes(antigas, novas), 0)
+        self.assertEqual(novas.value("output_dir"), "/novo")
+
+    def test_nothing_to_inherit_is_fine(self):
+        from pen_drive_maker.assinatura.comum import herdar_ajustes
+
+        self.assertEqual(herdar_ajustes(self._ini("a.ini"), self._ini("n.ini")), 0)
+
+    def test_the_app_and_executable_use_the_new_name(self):
+        from pen_drive_maker import gui
+
+        self.assertEqual(gui.APP_NOME, "YT Meg Downloader")
+        spec = pathlib.Path(__file__).resolve().parents[1] / "packaging.spec"
+        self.assertIn('name="YT-Meg-Downloader"', spec.read_text(encoding="utf-8"))
+        fluxo = pathlib.Path(__file__).resolve().parents[1] / ".github" / "workflows" / "release.yml"
+        texto = fluxo.read_text(encoding="utf-8")
+        self.assertIn("YT-Meg-Downloader-${versao}-windows-x86_64.exe", texto)
+        self.assertNotIn("PenDriveMaker", texto)
 
 
 @unittest.skipIf(SEM_QT, "PySide6 não instalado")
