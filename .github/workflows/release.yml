@@ -52,6 +52,7 @@ jobs:
         with:
           name: dists
           path: dist/*
+          retention-days: 1
 
   binaries:
     name: Executável (${{ matrix.label }})
@@ -89,12 +90,14 @@ jobs:
         with:
           name: binary-${{ matrix.label }}
           path: dist/${{ matrix.output }}
+          retention-days: 1
       - name: Publica as licenças das ferramentas embutidas
         if: matrix.label == 'linux-x86_64'
         uses: actions/upload-artifact@v4
         with:
           name: licencas
           path: vendor/THIRD-PARTY-LICENSES.txt
+          retention-days: 1
 
   release:
     name: Publica a release
